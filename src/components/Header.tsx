@@ -59,7 +59,7 @@ export function Header({ ollama }: HeaderProps) {
             SpringCake
           </span>
           <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
-            v1.1
+            v1.2
           </span>
         </div>
         <span className="hidden text-xs text-zinc-500 lg:inline">

@@ -5,6 +5,15 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-13
+
+### Adicionado
+- **Suporte Bilíngue (Português / Inglês):**
+  - Seletor `PT` / `EN` no cabeçalho com persistência automática no `localStorage`.
+  - Tradução completa de toda a interface (cabeçalho, 6 camadas do wizard, presets, visualizador de prompt e console do Ollama).
+  - Motor `promptBuilder.ts` atualizado para gerar blueprints completos em **Inglês** ou **Português** (tanto em Markdown quanto em XML, incluindo execução no Ollama).
+  - Documentação bilíngue no repositório com `README.md` em Inglês e `README.pt-BR.md` em Português.
+
 ## [1.1.0] - 2026-12-13
 
 ### Adicionado
