@@ -1,0 +1,275 @@
+import { useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Brain,
+  Loader2,
+  Plus,
+  Sparkles,
+  Square,
+  Trash2,
+} from 'lucide-react';
+import {
+  pickLightestModel,
+  suggestEntitiesWithOllama,
+} from '../../services/ollamaService';
+import { useSpringCakeStore } from '../../store/useSpringCakeStore';
+import type { OllamaStatusState } from '../../hooks/useOllamaStatus';
+import {
+  FieldLabel,
+  inputClassName,
+  SectionCard,
+  SegmentedControl,
+} from '../ui/FormControls';
+
+interface Layer2DomainProps {
+  ollama: OllamaStatusState;
+}
+
+export function Layer2Domain({ ollama }: Layer2DomainProps) {
+  const config = useSpringCakeStore((s) => s.config);
+  const updateConfig = useSpringCakeStore((s) => s.updateConfig);
+  const addEntity = useSpringCakeStore((s) => s.addEntity);
+  const updateEntity = useSpringCakeStore((s) => s.updateEntity);
+  const removeEntity = useSpringCakeStore((s) => s.removeEntity);
+  const setEntities = useSpringCakeStore((s) => s.setEntities);
+
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [aiThinking, setAiThinking] = useState('');
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const lightModel = pickLightestModel(ollama.models);
+
+  const handleSuggestEntities = async () => {
+    setAiError(null);
+    setAiNote(null);
+
+    if (ollama.status !== 'online' || !lightModel) {
+      setAiError(
+        'Ollama local offline ou sem modelos instalados. Inicie com OLLAMA_ORIGINS="*" ollama serve.'
+      );
+      return;
+    }
+
+    if (!config.projectName.trim() && !config.projectDescription.trim()) {
+      setAiError(
+        'Preencha o Nome ou a Descrição do Projeto na Camada 1 (Base & Stack) para a IA sugerir entidades coerentes.'
+      );
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setAiThinking('');
+    setIsSuggesting(true);
+
+    try {
+      const suggested = await suggestEntitiesWithOllama({
+        projectName: config.projectName,
+        projectDescription: config.projectDescription,
+        model: lightModel,
+        signal: controller.signal,
+        onThinking: (chunk) => {
+          setAiThinking((prev) => prev + chunk);
+        },
+      });
+      setEntities(suggested);
+      setAiNote(
+        `${suggested.length} entidades sugeridas via ${lightModel}. Você pode editá-las livremente abaixo.`
+      );
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setAiNote('Sugestão interrompida.');
+      } else {
+        setAiError(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível gerar sugestões de entidades.'
+        );
+      }
+    } finally {
+      setIsSuggesting(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handleAbort = () => {
+    abortRef.current?.abort();
+  };
+
+  return (
+    <div className="space-y-4">
+      <SectionCard
+        title="Entidades do Domínio"
+        description="Modele entidades, atributos tipados e relacionamentos JPA/Mongo."
+        action={
+          isSuggesting ? (
+            <button
+              type="button"
+              onClick={handleAbort}
+              className="flex items-center gap-1.5 rounded-md border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/25"
+            >
+              <Square className="h-3 w-3 fill-current" />
+              Parar
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleSuggestEntities()}
+              title={
+                lightModel
+                  ? `Usará o modelo leve detectado: ${lightModel}`
+                  : 'Requer Ollama local rodando com OLLAMA_ORIGINS="*"'
+              }
+              className="flex items-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-xs font-medium text-indigo-200 transition-all hover:border-indigo-400 hover:bg-indigo-500/25"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#6366F1]" />
+              Sugerir Entidades com IA
+            </button>
+          )
+        }
+      >
+        {isSuggesting && (
+          <div className="space-y-2 rounded-md border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs text-indigo-200">
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6366F1]" />
+              <span>
+                Consultando modelo local{' '}
+                <code className="font-mono font-semibold">{lightModel}</code>{' '}
+                com base na Camada 1...
+              </span>
+            </div>
+            {aiThinking && (
+              <div className="max-h-32 overflow-y-auto rounded border border-indigo-500/25 bg-[#09090B]/70 p-2">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium text-indigo-300">
+                  <Brain className="h-3 w-3 animate-pulse" />
+                  Pensando nas entidades...
+                </div>
+                <pre className="whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-400">
+                  {aiThinking}
+                </pre>
+              </div>
+            )}
+          </div>
+        )}
+
+        {aiError && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span>{aiError}</span>
+          </div>
+        )}
+
+        {aiNote && !aiError && !isSuggesting && (
+          <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+            <span>{aiNote}</span>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {config.entities.map((entity, index) => (
+            <div
+              key={entity.id}
+              className="rounded-md border border-[#27272A] bg-[#09090B]/70 p-3 transition-colors hover:border-zinc-700"
+            >
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-medium text-zinc-400">
+                  Entidade #{index + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeEntity(entity.id)}
+                  className="rounded p-1 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                  title="Remover entidade"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <FieldLabel label="Nome da Entidade" />
+                  <input
+                    type="text"
+                    value={entity.name}
+                    onChange={(e) =>
+                      updateEntity(entity.id, 'name', e.target.value)
+                    }
+                    placeholder="Ex.: Produto, Pedido, Cliente"
+                    className={inputClassName}
+                  />
+                </div>
+                <div>
+                  <FieldLabel label="Relacionamentos" />
+                  <input
+                    type="text"
+                    value={entity.relationships}
+                    onChange={(e) =>
+                      updateEntity(entity.id, 'relationships', e.target.value)
+                    }
+                    placeholder="Ex.: 1:N com Pedido, N:1 com Categoria"
+                    className={inputClassName}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <FieldLabel label="Campos (Nome: Tipo)" />
+                  <input
+                    type="text"
+                    value={entity.fields}
+                    onChange={(e) =>
+                      updateEntity(entity.id, 'fields', e.target.value)
+                    }
+                    placeholder="Ex.: id: UUID, nome: String, preco: BigDecimal, ativo: Boolean"
+                    className={`${inputClassName} font-mono text-[11px]`}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={addEntity}
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-[#27272A] bg-[#09090B]/40 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-indigo-500/60 hover:bg-indigo-500/5 hover:text-indigo-200"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Adicionar Entidade
+        </button>
+      </SectionCard>
+
+      <SectionCard
+        title="Regras de Negócio & Segurança"
+        description="Invariantes críticas, controle de concorrência e estratégia de autenticação."
+      >
+        <div>
+          <FieldLabel
+            htmlFor="business-rules"
+            label="Regras de Negócio Críticas"
+            hint="Restrições, cálculos, bloqueios e transações"
+          />
+          <textarea
+            id="business-rules"
+            rows={4}
+            value={config.businessRules}
+            onChange={(e) => updateConfig('businessRules', e.target.value)}
+            placeholder="Ex.: Impedir venda sem estoque disponível usando lock otimista (@Version); apenas perfil ADMIN pode aprovar reembolsos..."
+            className={`${inputClassName} resize-none leading-relaxed`}
+          />
+        </div>
+
+        <div>
+          <FieldLabel label="Autenticação" />
+          <SegmentedControl
+            options={['Nenhuma', 'JWT Stateless', 'OAuth2 / Keycloak'] as const}
+            value={config.authType}
+            onChange={(v) => updateConfig('authType', v)}
+            columns={3}
+          />
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
