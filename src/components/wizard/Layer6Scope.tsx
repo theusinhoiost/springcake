@@ -36,7 +36,7 @@ export function Layer6Scope() {
                 onClick={() => updateConfig('deliveryScope', item.value)}
                 className={`flex w-full items-start justify-between gap-3 rounded-lg border p-3.5 text-left transition-all ${
                   active
-                    ? 'border-[#6366F1] bg-indigo-50 ring-1 ring-indigo-500/30 dark:bg-indigo-500/12'
+                    ? 'border-[#6366F1] bg-indigo-50 ring-1 ring-indigo-500/30 dark:bg-indigo-500/15'
                     : 'border-zinc-200 bg-zinc-50/70 hover:border-zinc-300 dark:border-[#27272A] dark:bg-[#09090B]/70 dark:hover:border-zinc-700'
                 }`}
               >
