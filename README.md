@@ -1,6 +1,8 @@
+🇺🇸 **English** | 🇧🇷 [Português](./README.pt-BR.md)
+
 # 🍰 SpringCake
 
-> **Wizard guiado em camadas para arquitetar projetos Full-Stack (Spring Boot + Frontend + Design System + Assets/Imagens)** — com geração de prompt estruturado em tempo real e execução local direta no **Ollama** (incluindo visualização ao vivo do raciocínio *thinking*).
+> **Layered guided wizard for architecting Full-Stack projects (Spring Boot + Frontend + Design System + Assets/Images)** — featuring real-time structured prompt generation and direct local execution on **Ollama** (including live *thinking* reasoning visualization).
 
 [![React](https://img.shields.io/badge/React-18+-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -11,49 +13,49 @@
 
 ---
 
-## ✨ O que o SpringCake resolve?
+## ✨ What problem does SpringCake solve?
 
-Escrever prompts genéricos para gerar sistemas Full-Stack costuma resultar em código inconsistente, dependências obsoletas (`javax.*` em vez de `jakarta.*`), entidades sem validação e interfaces sem identidade visual.
+Writing generic prompts to generate Full-Stack systems often leads to inconsistent code, outdated dependencies (`javax.*` instead of `jakarta.*`), unvalidated entities, and UIs with no visual identity.
 
-O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** e traduz cada decisão técnica em instruções arquiteturais concretas — prontas para colar em qualquer IA (Claude, Gemini, ChatGPT) ou executar localmente via **Ollama** sem enviar nada para a nuvem.
+**SpringCake** organizes the entire project architecture into **6 clear layers** and translates every technical decision into concrete architectural instructions — ready to paste into any AI (Claude, Gemini, ChatGPT) or run locally via **Ollama** without sending anything to the cloud.
 
 ---
 
-## 🎂 As 6 Camadas do Wizard
+## 🎂 The 6 Wizard Layers
 
-| Camada | Foco | O que você configura |
+| Layer | Focus | What you configure |
 | :--- | :--- | :--- |
-| **1. Base & Stack** | Engenharia Backend, DevOps & Frontend | Java (`17`, `21` ou versão customizada), Spring Boot (`3.3`, `3.4` ou customizada), Maven/Gradle (+ versão opcional), Banco (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Arquitetura (`Tradicional`, `Hexagonal`, `Clean`), ACID & Níveis de Isolamento (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Tratamento de Erros (`ProblemDetail RFC 7807`), Testes (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observabilidade (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose e Frontend (`Next.js`, `React + Vite`, `Angular` ou `Apenas API`). |
-| **2. Recheio** | Domínio & Entidades | Botão **"Sugerir Entidades com IA"** (usa o modelo local mais leve no Ollama), editor dinâmico de Entidades (nome, campos tipados, relacionamentos), Regras de Negócio Críticas e Autenticação (`JWT Stateless`, `OAuth2 / Keycloak`, `Nenhuma`). |
-| **3. Cobertura** | Identidade Visual & Design System | 4 presets de 1 clique (*Linear Dark*, *Fintech Clean*, *SaaS Warm*, *Dev Terminal*), color pickers + hex (primária, fundo, superfície), tipografia, raios de borda (`12px`, `6px`, `0px`) e layout (`Sidebar Fixa + Header` ou `Top Navbar Minimalista`). |
-| **4. Decoração** | Imagens & Assets Visuais | Direção de arte (*3D Minimalista*, *Fotografia Real*, *Vetores Flat*, *Gradientes Abstratos*), seleção de assets (`Logo SVG`, `Hero Banner`, `Empty States`, `Avatares`, `Cards`) + injeção automática de regras (`lucide-react`, SVGs inline na paleta, URLs reais do Unsplash e seção final dedicada com prompts em inglês para **Imagen / Midjourney**). |
-| **5. Fatias** | Telas & Fluxos | Checkboxes rápidos de páginas padrão (*Login/Registro*, *Dashboard com KPIs*, *Listagem/CRUD*, *Detalhes*, *Configurações*) + fluxos específicos customizados. |
-| **6. Escopo** | Contrato de Entrega | Escolha entre **Blueprint Completo**, **Apenas Backend Spring Boot**, **Apenas Frontend & Design System** ou **Geração em Cadeia (3 prompts sequenciais numerados)**. |
+| **1. Base & Stack** | Backend Engineering, DevOps & Frontend | Java (`17`, `21`, or custom version), Spring Boot (`3.3`, `3.4`, or custom), Maven/Gradle (+ optional version), Database (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Architecture (`Traditional`, `Hexagonal`, `Clean`), ACID & Isolation Levels (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Error Handling (`ProblemDetail RFC 7807`), Testing (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observability (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose, and Frontend (`Next.js`, `React + Vite`, `Angular`, or `API Only`). |
+| **2. Filling** | Domain & Entities | **"Suggest Entities with AI"** button (uses the lightest local model in Ollama), dynamic Entity editor (name, typed fields, relationships), Critical Business Rules, and Authentication (`JWT Stateless`, `OAuth2 / Keycloak`, `None`). |
+| **3. Frosting** | Visual Identity & Design System | 4 one-click presets (*Linear Dark*, *Fintech Clean*, *SaaS Warm*, *Dev Terminal*), color pickers + hex (primary, background, surface), typography, border radius (`12px`, `6px`, `0px`), and layout (`Fixed Sidebar + Header` or `Minimal Top Navbar`). |
+| **4. Decoration** | Images & Visual Assets | Art direction (*Minimalist 3D*, *Real Photography*, *Flat Vectors*, *Abstract Gradients*), asset selection (`SVG Logo`, `Hero Banner`, `Empty States`, `Avatars`, `Cards`) + automatic rule injection (`lucide-react`, palette-matched inline SVGs, real Unsplash URLs, and a dedicated final section with English prompts for **Imagen / Midjourney**). |
+| **5. Slices** | Screens & Flows | Quick checkboxes for standard pages (*Login/Register*, *KPI Dashboard*, *Listing/CRUD*, *Details*, *Settings*) + custom user flows. |
+| **6. Scope** | Delivery Contract | Choose between **Full Blueprint**, **Spring Boot Backend Only**, **Frontend & Design System Only**, or **Chained Generation (3 numbered sequential prompts)**. |
 
 ---
 
-## ⚡ Recursos Principais
+## ⚡ Key Features
 
-- **Split-Screen em Tempo Real (50% / 50%):** edite na esquerda e veja o prompt se atualizar instantaneamente à direita.
-- **Formato Markdown ou XML Tags:** alterne com 1 clique, visualize estimativa de palavras/tokens, copie ou baixe em `.md`.
-- **Integração Nativa com Ollama Local (`http://localhost:11434`):**
-  - Detecção automática de modelos via `GET /api/tags` (priorizando `qwen3-coder:30b` para geração e modelos leves como `qwen2.5-coder:1.5b` / `qwen3:8b` para sugestão de entidades).
-  - **Execução por Camada:** gere o *Blueprint Completo* ou foque em *Backend*, *Design & Frontend* ou *Assets & Prompts de Imagem*.
-  - **Painel de Raciocínio (*Thinking*) ao Vivo:** acompanhe o pensamento do modelo em tempo real em um bloco colapsável (suporte nativo ao campo `thinking` do Ollama e a tags `<think>...</think>` em modelos como `qwen3` e `deepseek-r1`), com seletor de modo (`Auto` / `Ativo` / `Off`).
-  - Streaming em tempo real com suporte a interrupção via `AbortController`.
-- **Carregar Exemplo (E-commerce):** preenche todas as 6 camadas com um projeto realista (*VelvetCart Commerce*) em 1 clique.
-- **Tema Claro & Escuro (Light / Dark Mode):** alterne instantaneamente entre Dark Mode e Light Mode pelo cabeçalho, com preferência salva no `localStorage`.
-- **Persistência Automática:** todo o estado é salvo automaticamente no `localStorage` via Zustand `persist`.
+- **Real-Time Split-Screen (50% / 50%):** edit on the left and watch the prompt update live on the right.
+- **Markdown or XML Tags Format:** switch with 1 click, view word/token estimates, copy, or download as `.md`.
+- **Native Local Ollama Integration (`http://localhost:11434`):**
+  - Automatic model detection via `GET /api/tags` (prioritizing `qwen3-coder:30b` for generation and lightweight models like `qwen2.5-coder:1.5b` / `qwen3:8b` for entity suggestions).
+  - **Per-Layer Execution:** generate the *Full Blueprint* or focus on *Backend*, *Design & Frontend*, or *Assets & Image Prompts*.
+  - **Live Thinking Panel:** follow the model's reasoning in real time inside a collapsible block (native support for Ollama's `thinking` field and `<think>...</think>` tags in models like `qwen3` and `deepseek-r1`), with a mode selector (`Auto` / `On` / `Off`).
+  - Real-time streaming with cancellation support via `AbortController`.
+- **Load Example (E-commerce):** populates all 6 layers with a realistic project (*VelvetCart Commerce*) in 1 click.
+- **Light & Dark Mode:** switch instantly between Dark Mode and Light Mode from the header, with preference persisted in `localStorage`.
+- **Automatic Persistence:** all state is automatically saved to `localStorage` via Zustand `persist`.
 
 ---
 
-## 🚀 Como Rodar Localmente
+## 🚀 Running Locally
 
-### Pré-requisitos
-- **Node.js** 18+ (recomendado 20+)
-- **Ollama** *(opcional — necessário apenas para usar a sugestão de entidades e a aba "Executar no Ollama")*
+### Prerequisites
+- **Node.js** 18+ (20+ recommended)
+- **Ollama** *(optional — only needed for AI entity suggestions and the "Run on Ollama" tab)*
 
-### 1. Clone e execute o SpringCake
+### 1. Clone and run SpringCake
 
 ```bash
 git clone https://github.com/theusinhoiost/springcake.git
@@ -62,11 +64,11 @@ npm install
 npm run dev
 ```
 
-Acesse em `http://localhost:5173`.
+Open `http://localhost:5173`.
 
-### 2. Conectando ao Ollama Local (CORS)
+### 2. Connecting to Local Ollama (CORS)
 
-Como o SpringCake roda no navegador, o Ollama precisa permitir requisições da origem local (`OLLAMA_ORIGINS="*"`).
+Since SpringCake runs in the browser, Ollama needs to allow requests from your local origin (`OLLAMA_ORIGINS="*"`).
 
 **Linux / macOS (terminal):**
 ```bash
@@ -77,12 +79,12 @@ OLLAMA_ORIGINS="*" ollama serve
 ```bash
 sudo systemctl edit ollama
 ```
-Adicione:
+Add:
 ```ini
 [Service]
 Environment="OLLAMA_ORIGINS=*"
 ```
-E reinicie o serviço:
+And restart the service:
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl restart ollama
@@ -94,52 +96,52 @@ $env:OLLAMA_ORIGINS="*"
 ollama serve
 ```
 
-Modelos sugeridos para uma ótima experiência:
+Suggested models for a great experience:
 ```bash
-ollama pull qwen3-coder:30b   # Geração de código / arquitetura
-ollama pull qwen3:8b          # Sugestão rápida de entidades com thinking
+ollama pull qwen3-coder:30b   # Code / architecture generation
+ollama pull qwen3:8b          # Fast entity suggestions with thinking
 ```
 
 ---
 
-## 🗂️ Estrutura do Projeto
+## 🗂️ Project Structure
 
 ```text
 src/
 ├── components/
-│   ├── Header.tsx                 # Logo, status do Ollama, exemplo e reset
+│   ├── Header.tsx                 # Logo, Ollama status, example loader, reset, and theme toggle
 │   ├── output/
-│   │   └── OutputPanel.tsx        # Prompt Gerado (MD/XML) + Executar no Ollama (Thinking + Stream)
+│   │   └── OutputPanel.tsx        # Generated Prompt (MD/XML) + Run on Ollama (Thinking + Stream)
 │   ├── ui/
-│   │   └── FormControls.tsx       # Componentes base estilo Linear/Raycast
+│   │   └── FormControls.tsx       # Linear/Raycast-inspired base components
 │   └── wizard/
-│       ├── WizardPanel.tsx        # Navegação entre as 6 camadas
-│       ├── Layer1BaseStack.tsx    # Backend, ACID, Cache, Swagger, Testes, Observabilidade, CI/CD, Frontend
-│       ├── Layer2Domain.tsx       # Entidades + Sugestão com IA local + Regras + Auth
-│       ├── Layer3DesignSystem.tsx # Presets de tema + Tokens visuais
-│       ├── Layer4Decoration.tsx   # Direção de arte + Assets + Prompts de imagem
-│       ├── Layer5Screens.tsx      # Páginas padrão + Fluxos customizados
-│       └── Layer6Scope.tsx        # Escopo de entrega final
+│       ├── WizardPanel.tsx        # 6-layer wizard navigation
+│       ├── Layer1BaseStack.tsx    # Backend, ACID, Cache, Swagger, Testing, Observability, CI/CD, Frontend
+│       ├── Layer2Domain.tsx       # Entities + local AI suggestion + Business Rules + Auth
+│       ├── Layer3DesignSystem.tsx # Theme presets + Visual tokens
+│       ├── Layer4Decoration.tsx   # Art direction + Assets + Image prompts
+│       ├── Layer5Screens.tsx      # Standard pages + Custom flows
+│       └── Layer6Scope.tsx        # Final delivery scope
 ├── constants/
-│   └── presets.ts                 # Presets de tema, opções e exemplo E-commerce
+│   └── presets.ts                 # Theme presets, options, and E-commerce example
 ├── hooks/
-│   └── useOllamaStatus.ts         # Detecção e refresh de modelos locais
+│   └── useOllamaStatus.ts         # Local model detection and refresh
 ├── services/
-│   └── ollamaService.ts           # API Ollama, streaming NDJSON e parser de <think>
+│   └── ollamaService.ts           # Ollama API, NDJSON streaming, and <think> parser
 ├── store/
-│   └── useSpringCakeStore.ts      # Zustand + persistência segura no localStorage
+│   └── useSpringCakeStore.ts      # Zustand + safe localStorage persistence
 ├── types/
-│   └── springcake.ts              # Tipagem TypeScript estrita
+│   └── springcake.ts              # Strict TypeScript types
 └── utils/
-    └── promptBuilder.ts           # Motor de geração de prompts (Markdown & XML)
+    └── promptBuilder.ts           # Prompt generation engine (Markdown & XML)
 ```
 
 ---
 
 ## 📋 Changelog
 
-Veja o histórico de mudanças em [CHANGELOG.md](./CHANGELOG.md).
+See the change history in [CHANGELOG.md](./CHANGELOG.md).
 
-## 📄 Licença
+## 📄 License
 
-Distribuído sob a licença **MIT**. Consulte [LICENSE](./LICENSE) para mais detalhes.
+Distributed under the **MIT** License. See [LICENSE](./LICENSE) for more details.
