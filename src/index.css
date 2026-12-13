@@ -7,13 +7,17 @@
   body,
   #root {
     height: 100%;
-    background-color: #09090b;
-    color: #f4f4f5;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
-  * {
-    border-color: #27272a;
+  html {
+    background-color: #fafafa;
+    color: #09090b;
+  }
+
+  html.dark {
+    background-color: #09090b;
+    color: #f4f4f5;
   }
 }
 
@@ -28,10 +32,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #d4d4d8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
 }

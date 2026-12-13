@@ -29,8 +29,8 @@ export function Layer3DesignSystem() {
                 onClick={() => applyThemePreset(preset.id)}
                 className={`group relative flex flex-col rounded-lg border p-3 text-left transition-all ${
                   active
-                    ? 'border-[#6366F1] bg-indigo-500/10 ring-1 ring-indigo-500/30'
-                    : 'border-[#27272A] bg-[#09090B]/70 hover:border-zinc-600'
+                    ? 'border-[#6366F1] bg-indigo-50 ring-1 ring-indigo-500/30 dark:bg-indigo-500/10'
+                    : 'border-zinc-200 bg-zinc-50/70 hover:border-zinc-300 dark:border-[#27272A] dark:bg-[#09090B]/70 dark:hover:border-zinc-600'
                 }`}
               >
                 {/* Mini Theme Preview Bar */}
@@ -59,7 +59,7 @@ export function Layer3DesignSystem() {
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-zinc-100">
+                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                     {preset.name}
                   </span>
                   {active && (
@@ -68,7 +68,7 @@ export function Layer3DesignSystem() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-zinc-400">
+                <p className="mt-1 text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">
                   {preset.description}
                 </p>
                 <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-zinc-500">
@@ -101,7 +101,7 @@ export function Layer3DesignSystem() {
                   updateConfig('primaryColor', e.target.value.toUpperCase())
                 }
                 aria-label="Selecionar cor primária"
-                className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-[#27272A] bg-[#09090B] p-1"
+                className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-zinc-200 bg-white p-1 dark:border-[#27272A] dark:bg-[#09090B]"
               />
               <input
                 type="text"
@@ -127,7 +127,7 @@ export function Layer3DesignSystem() {
                   updateConfig('backgroundColor', e.target.value.toUpperCase())
                 }
                 aria-label="Selecionar cor de fundo"
-                className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-[#27272A] bg-[#09090B] p-1"
+                className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-zinc-200 bg-white p-1 dark:border-[#27272A] dark:bg-[#09090B]"
               />
               <input
                 type="text"
@@ -155,7 +155,7 @@ export function Layer3DesignSystem() {
                   updateConfig('cardColor', e.target.value.toUpperCase())
                 }
                 aria-label="Selecionar cor do card"
-                className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-[#27272A] bg-[#09090B] p-1"
+                className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-zinc-200 bg-white p-1 dark:border-[#27272A] dark:bg-[#09090B]"
               />
               <input
                 type="text"

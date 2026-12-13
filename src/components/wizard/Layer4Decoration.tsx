@@ -46,28 +46,28 @@ export function Layer4Decoration() {
         </div>
       </SectionCard>
 
-      <div className="rounded-lg border border-indigo-500/25 bg-indigo-500/5 p-3.5">
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-indigo-200">
+      <div className="rounded-lg border border-indigo-500/25 bg-indigo-50 p-3.5 dark:bg-indigo-500/5">
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-indigo-800 dark:text-indigo-200">
           <Sparkles className="h-3.5 w-3.5 text-[#6366F1]" />
           Diretrizes Automáticas Injetadas no Prompt
         </div>
-        <ul className="space-y-1 text-xs leading-relaxed text-zinc-400">
+        <ul className="space-y-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           <li>
             • Ícones de interface obrigatoriamente via{' '}
-            <code className="font-mono text-zinc-200">lucide-react</code>.
+            <code className="font-mono text-zinc-900 dark:text-zinc-200">lucide-react</code>.
           </li>
           <li>
-            • <strong className="text-zinc-200">SVGs inline limpos</strong> na
-            paleta (<code className="font-mono text-zinc-300">{config.primaryColor}</code> /{' '}
-            <code className="font-mono text-zinc-300">{config.backgroundColor}</code>) para logos e empty states.
+            • <strong className="text-zinc-900 dark:text-zinc-200">SVGs inline limpos</strong> na
+            paleta (<code className="font-mono text-zinc-800 dark:text-zinc-300">{config.primaryColor}</code> /{' '}
+            <code className="font-mono text-zinc-800 dark:text-zinc-300">{config.backgroundColor}</code>) para logos e empty states.
           </li>
           <li>
-            • URLs reais do <strong className="text-zinc-200">Unsplash</strong>{' '}
+            • URLs reais do <strong className="text-zinc-900 dark:text-zinc-200">Unsplash</strong>{' '}
             para fotos de exemplo no código.
           </li>
           <li>
             • Seção final dedicada com{' '}
-            <strong className="text-zinc-200">
+            <strong className="text-zinc-900 dark:text-zinc-200">
               prompts prontos em inglês (Imagen / Midjourney)
             </strong>{' '}
             para cada um dos {config.requiredAssets.length} asset(s) marcado(s).

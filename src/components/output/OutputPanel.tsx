@@ -80,21 +80,18 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
     [generatedPrompt]
   );
 
-  // Auto-scroll thinking pane while thinking
   useEffect(() => {
     if (streamPhase === 'thinking' && thinkingOpen && thinkingEndRef.current) {
       thinkingEndRef.current.scrollIntoView({ behavior: 'auto', block: 'end' });
     }
   }, [thinkingOutput, streamPhase, thinkingOpen]);
 
-  // Auto-scroll response pane while generating
   useEffect(() => {
     if (streamPhase === 'generating' && streamEndRef.current) {
       streamEndRef.current.scrollIntoView({ behavior: 'auto', block: 'end' });
     }
   }, [streamOutput, streamPhase]);
 
-  // Cleanup any in-flight stream on unmount
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
@@ -257,17 +254,17 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#09090B]">
+    <div className="flex h-full min-h-0 flex-col bg-zinc-50 transition-colors dark:bg-[#09090B]">
       {/* Right Column Tabs Header */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#27272A] px-4 py-2.5">
-        <div className="inline-flex rounded-lg border border-[#27272A] bg-[#18181B] p-0.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-2.5 dark:border-[#27272A] dark:bg-[#09090B]">
+        <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 dark:border-[#27272A] dark:bg-[#18181B]">
           <button
             type="button"
             onClick={() => setRightTab('prompt')}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
               rightTab === 'prompt'
-                ? 'bg-[#27272A] text-zinc-100 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-white text-zinc-900 shadow-sm dark:bg-[#27272A] dark:text-zinc-100'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
             }`}
           >
             <FileCode2 className="h-3.5 w-3.5 text-[#6366F1]" />
@@ -278,11 +275,11 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
             onClick={() => setRightTab('ollama')}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
               rightTab === 'ollama'
-                ? 'bg-[#27272A] text-zinc-100 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-white text-zinc-900 shadow-sm dark:bg-[#27272A] dark:text-zinc-100'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
             }`}
           >
-            <Terminal className="h-3.5 w-3.5 text-[#10B981]" />
+            <Terminal className="h-3.5 w-3.5 text-emerald-600 dark:text-[#10B981]" />
             Executar no Ollama
             {isStreaming && (
               <span className="ml-1 inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-[#10B981]" />
@@ -291,10 +288,10 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
         </div>
 
         {/* Live Token Counter */}
-        <div className="hidden items-center gap-2 font-mono text-[11px] text-zinc-400 sm:flex">
+        <div className="hidden items-center gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 sm:flex">
           <span>{stats.words.toLocaleString('pt-BR')} palavras</span>
-          <span className="text-zinc-700">·</span>
-          <span className="text-zinc-300">
+          <span className="text-zinc-300 dark:text-zinc-700">·</span>
+          <span className="text-zinc-700 dark:text-zinc-300">
             ~{stats.tokens.toLocaleString('pt-BR')} tokens
           </span>
         </div>
@@ -304,20 +301,20 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
       {rightTab === 'prompt' && (
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Prompt Toolbar */}
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#27272A] bg-[#18181B]/45 px-4 py-2">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-100/70 px-4 py-2 dark:border-[#27272A] dark:bg-[#18181B]/45">
             {/* Format Toggle */}
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-medium text-zinc-500">
                 Formato:
               </span>
-              <div className="inline-flex rounded-md border border-[#27272A] bg-[#09090B] p-0.5">
+              <div className="inline-flex rounded-md border border-zinc-200 bg-white p-0.5 dark:border-[#27272A] dark:bg-[#09090B]">
                 <button
                   type="button"
                   onClick={() => setPromptFormat('markdown')}
                   className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
                     promptFormat === 'markdown'
                       ? 'bg-[#6366F1] text-white'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                   }`}
                 >
                   Markdown
@@ -328,7 +325,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
                     promptFormat === 'xml'
                       ? 'bg-[#6366F1] text-white'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                   }`}
                 >
                   XML Tags
@@ -346,7 +343,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 onClick={() => void handleCopyPrompt()}
                 className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all ${
                   copiedPrompt
-                    ? 'border-[#10B981]/60 bg-[#10B981]/15 text-[#10B981]'
+                    ? 'border-emerald-500/60 bg-emerald-50 text-emerald-700 dark:border-[#10B981]/60 dark:bg-[#10B981]/15 dark:text-[#10B981]'
                     : 'border-[#6366F1]/50 bg-[#6366F1] text-white hover:bg-indigo-500'
                 }`}
               >
@@ -366,9 +363,9 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
               <button
                 type="button"
                 onClick={handleDownloadMd}
-                className="flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800"
+                className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
               >
-                <Download className="h-3.5 w-3.5 text-zinc-400" />
+                <Download className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                 Baixar .md
               </button>
             </div>
@@ -376,7 +373,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
           {/* Prompt Monospace Viewer */}
           <div className="flex-1 overflow-y-auto p-4">
-            <pre className="whitespace-pre-wrap break-words rounded-lg border border-[#27272A] bg-[#18181B]/60 p-4 font-mono text-[12px] leading-relaxed text-zinc-200">
+            <pre className="whitespace-pre-wrap break-words rounded-lg border border-zinc-200 bg-white p-4 font-mono text-[12px] leading-relaxed text-zinc-800 shadow-sm shadow-zinc-900/[0.02] dark:border-[#27272A] dark:bg-[#18181B]/60 dark:text-zinc-200 dark:shadow-none">
               {generatedPrompt}
             </pre>
           </div>
@@ -387,13 +384,13 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
       {rightTab === 'ollama' && (
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Controls Bar */}
-          <div className="shrink-0 space-y-3 border-b border-[#27272A] bg-[#18181B]/45 p-4">
+          <div className="shrink-0 space-y-3 border-b border-zinc-200 bg-zinc-100/70 p-4 dark:border-[#27272A] dark:bg-[#18181B]/45">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {/* Model Selector */}
               <div>
                 <label
                   htmlFor="ollama-model-select"
-                  className="mb-1 flex items-center justify-between text-[11px] font-medium text-zinc-400"
+                  className="mb-1 flex items-center justify-between text-[11px] font-medium text-zinc-600 dark:text-zinc-400"
                 >
                   <span className="flex items-center gap-1.5">
                     <Cpu className="h-3 w-3 text-[#6366F1]" />
@@ -402,7 +399,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   <button
                     type="button"
                     onClick={() => void ollama.refresh()}
-                    className="flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-200"
+                    className="flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
                   >
                     <RefreshCw
                       className={`h-2.5 w-2.5 ${
@@ -421,7 +418,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     ollama.models.length === 0 ||
                     isStreaming
                   }
-                  className="w-full rounded-md border border-[#27272A] bg-[#09090B] px-2.5 py-2 font-mono text-xs text-zinc-100 focus:border-[#6366F1] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-[#6366F1] focus:outline-none disabled:opacity-50 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-100"
                 >
                   {ollama.models.length === 0 ? (
                     <option value="">
@@ -444,7 +441,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
               <div>
                 <label
                   htmlFor="ollama-mode-select"
-                  className="mb-1 block text-[11px] font-medium text-zinc-400"
+                  className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400"
                 >
                   Modo de Execução
                 </label>
@@ -457,7 +454,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     )
                   }
                   disabled={isStreaming}
-                  className="w-full rounded-md border border-[#27272A] bg-[#09090B] px-2.5 py-2 text-xs text-zinc-100 focus:border-[#6366F1] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-2 text-xs text-zinc-900 focus:border-[#6366F1] focus:outline-none disabled:opacity-50 dark:border-[#27272A] dark:bg-[#09090B] dark:text-zinc-100"
                 >
                   {OLLAMA_EXECUTION_MODES.map((mode) => (
                     <option key={mode} value={mode}>
@@ -475,7 +472,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   <button
                     type="button"
                     onClick={handleStopStream}
-                    className="flex items-center gap-1.5 rounded-md border border-rose-500/60 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/25"
+                    className="flex items-center gap-1.5 rounded-md border border-rose-500/60 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
                     Interromper
@@ -493,7 +490,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
                 {/* Thinking Mode Selector */}
                 <div
-                  className="inline-flex items-center gap-1 rounded-md border border-[#27272A] bg-[#09090B] p-0.5"
+                  className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white p-0.5 dark:border-[#27272A] dark:bg-[#09090B]"
                   title="Controla a exibição do raciocínio (thinking) para modelos compatíveis como Qwen3 e DeepSeek-R1"
                 >
                   <span className="flex items-center gap-1 pl-1.5 pr-1 text-[10px] font-medium text-zinc-500">
@@ -514,8 +511,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                       onClick={() => setThinkMode(opt.value)}
                       className={`rounded px-2 py-0.5 text-[10px] font-medium transition-colors disabled:opacity-50 ${
                         thinkMode === opt.value
-                          ? 'bg-indigo-500/25 text-indigo-200'
-                          : 'text-zinc-500 hover:text-zinc-200'
+                          ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200'
+                          : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                       }`}
                     >
                       {opt.label}
@@ -525,19 +522,19 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
                 {/* Live Phase Status */}
                 {streamPhase === 'loading' && (
-                  <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                  <span className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6366F1]" />
                     Carregando modelo...
                   </span>
                 )}
                 {streamPhase === 'thinking' && (
-                  <span className="flex items-center gap-1.5 text-xs text-indigo-300">
+                  <span className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-300">
                     <Brain className="h-3.5 w-3.5 animate-pulse text-[#6366F1]" />
                     Pensando...
                   </span>
                 )}
                 {streamPhase === 'generating' && (
-                  <span className="flex items-center gap-1.5 text-xs text-[#10B981]">
+                  <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-[#10B981]">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     Gerando resposta...
                   </span>
@@ -549,11 +546,11 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   type="button"
                   onClick={() => void handleCopyStreamOutput()}
                   disabled={!streamOutput}
-                  className="flex items-center gap-1 rounded-md border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-zinc-600 disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 disabled:opacity-40 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-zinc-600"
                 >
                   {copiedOutput ? (
                     <>
-                      <Check className="h-3 w-3 text-[#10B981]" />
+                      <Check className="h-3 w-3 text-emerald-600 dark:text-[#10B981]" />
                       Copiado
                     </>
                   ) : (
@@ -573,7 +570,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     setStreamError(null);
                   }}
                   disabled={(!streamOutput && !thinkingOutput) || isStreaming}
-                  className="flex items-center gap-1 rounded-md border border-[#27272A] bg-[#18181B] px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 transition-colors hover:border-zinc-600 hover:text-zinc-200 disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-900 disabled:opacity-40 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
                 >
                   <Eraser className="h-3 w-3" />
                   Limpar
@@ -582,17 +579,17 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
             </div>
 
             {ollama.status === 'offline' && (
-              <div className="flex items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <div className="flex items-start gap-2.5 rounded-md border border-amber-500/40 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
                 <div className="space-y-1">
                   <div className="font-medium">
                     Ollama não detectado em{' '}
                     <code className="font-mono">http://localhost:11434</code>
                   </div>
-                  <p className="text-[11px] text-amber-200/80">
+                  <p className="text-[11px] text-amber-800/90 dark:text-amber-200/80">
                     Para executar modelos localmente a partir do navegador,
                     inicie o Ollama liberando CORS:{' '}
-                    <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[#10B981]">
+                    <code className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[#10B981] dark:bg-black/40">
                       OLLAMA_ORIGINS=&quot;*&quot; ollama serve
                     </code>
                   </p>
@@ -601,8 +598,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
             )}
 
             {streamError && (
-              <div className="flex items-start gap-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <div className="flex items-start gap-2 rounded-md border border-rose-500/40 bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-500/10 dark:text-rose-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
                 <span>{streamError}</span>
               </div>
             )}
@@ -614,11 +611,11 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
               <>
                 {/* Live Thinking / Reasoning Accordion */}
                 {(thinkingOutput || streamPhase === 'thinking') && (
-                  <div className="overflow-hidden rounded-lg border border-indigo-500/30 bg-indigo-950/20">
+                  <div className="overflow-hidden rounded-lg border border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-950/20">
                     <button
                       type="button"
                       onClick={() => setThinkingOpen((prev) => !prev)}
-                      className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-indigo-500/10"
+                      className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-indigo-100/70 dark:hover:bg-indigo-500/10"
                     >
                       <div className="flex items-center gap-2">
                         <Brain
@@ -626,7 +623,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                             streamPhase === 'thinking' ? 'animate-pulse' : ''
                           }`}
                         />
-                        <span className="text-xs font-medium text-indigo-200">
+                        <span className="text-xs font-medium text-indigo-800 dark:text-indigo-200">
                           {streamPhase === 'thinking'
                             ? 'Raciocínio do modelo em andamento...'
                             : thinkingDurationSec !== null
@@ -634,9 +631,14 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                               : 'Raciocínio do modelo'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                        <span className="font-mono text-[10px] text-zinc-500">
-                          {thinkingOutput.trim().split(/\s+/).filter(Boolean).length}{' '}
+                      <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span className="font-mono text-[10px]">
+                          {
+                            thinkingOutput
+                              .trim()
+                              .split(/\s+/)
+                              .filter(Boolean).length
+                          }{' '}
                           palavras
                         </span>
                         {thinkingOpen ? (
@@ -648,8 +650,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     </button>
 
                     {thinkingOpen && (
-                      <div className="max-h-64 overflow-y-auto border-t border-indigo-500/20 bg-[#09090B]/60 px-3.5 py-3">
-                        <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-zinc-400">
+                      <div className="max-h-64 overflow-y-auto border-t border-indigo-500/20 bg-white/80 px-3.5 py-3 dark:bg-[#09090B]/60">
+                        <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                           {thinkingOutput}
                           {streamPhase === 'thinking' && (
                             <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-[#6366F1] align-middle" />
@@ -663,11 +665,11 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
                 {/* Loading placeholder before first token */}
                 {streamPhase === 'loading' && !thinkingOutput && !streamOutput && (
-                  <div className="flex items-center gap-2.5 rounded-lg border border-[#27272A] bg-[#18181B]/60 p-4 text-xs text-zinc-400">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-white p-4 text-xs text-zinc-600 dark:border-[#27272A] dark:bg-[#18181B]/60 dark:text-zinc-400">
                     <Loader2 className="h-4 w-4 animate-spin text-[#6366F1]" />
                     <span>
                       Inicializando{' '}
-                      <code className="font-mono text-zinc-200">
+                      <code className="font-mono text-zinc-900 dark:text-zinc-200">
                         {selectedModel}
                       </code>{' '}
                       e aguardando os primeiros tokens...
@@ -677,8 +679,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
                 {/* Final Response Panel */}
                 {streamOutput && (
-                  <div className="rounded-lg border border-[#27272A] bg-[#18181B]/70 p-4">
-                    <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-zinc-100">
+                  <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm shadow-zinc-900/[0.02] dark:border-[#27272A] dark:bg-[#18181B]/70 dark:shadow-none">
+                    <pre className="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-zinc-800 dark:text-zinc-100">
                       {streamOutput}
                       {streamPhase === 'generating' && (
                         <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-[#10B981] align-middle" />
@@ -689,20 +691,28 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 )}
               </>
             ) : (
-              <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-lg border border-dashed border-[#27272A] bg-[#18181B]/30 p-8 text-center">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-[#27272A] bg-[#18181B] text-zinc-400">
+              <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white/60 p-8 text-center dark:border-[#27272A] dark:bg-[#18181B]/30">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400">
                   <Terminal className="h-5 w-5" />
                 </div>
-                <p className="text-xs font-medium text-zinc-200">
+                <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
                   Pronto para executar localmente via Ollama
                 </p>
                 <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-zinc-500">
                   Escolha o modelo local, selecione o modo de execução e clique
-                  em <strong className="text-zinc-300">Gerar no Ollama</strong>.
-                  Em modelos com raciocínio (como{' '}
-                  <code className="font-mono text-zinc-300">qwen3</code> e{' '}
-                  <code className="font-mono text-zinc-300">deepseek-r1</code>),
-                  você acompanha o pensamento ao vivo acima da resposta.
+                  em{' '}
+                  <strong className="text-zinc-700 dark:text-zinc-300">
+                    Gerar no Ollama
+                  </strong>
+                  . Em modelos com raciocínio (como{' '}
+                  <code className="font-mono text-zinc-700 dark:text-zinc-300">
+                    qwen3
+                  </code>{' '}
+                  e{' '}
+                  <code className="font-mono text-zinc-700 dark:text-zinc-300">
+                    deepseek-r1
+                  </code>
+                  ), você acompanha o pensamento ao vivo acima da resposta.
                 </p>
               </div>
             )}
@@ -710,7 +720,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
           {/* Stream Summary Footer */}
           {streamMeta && (
-            <div className="shrink-0 border-t border-[#27272A] bg-[#18181B]/50 px-4 py-2 font-mono text-[11px] text-zinc-400">
+            <div className="shrink-0 border-t border-zinc-200 bg-white px-4 py-2 font-mono text-[11px] text-zinc-500 dark:border-[#27272A] dark:bg-[#18181B]/50 dark:text-zinc-400">
               {streamMeta}
             </div>
           )}

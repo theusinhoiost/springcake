@@ -102,8 +102,8 @@ export function Layer1BaseStack() {
                     }}
                     className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all ${
                       active
-                        ? 'border-indigo-500/80 bg-indigo-500/15 text-indigo-200 shadow-[0_0_0_1px_rgba(99,102,241,0.25)]'
-                        : 'border-[#27272A] bg-[#09090B]/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                        ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-[0_0_0_1px_rgba(99,102,241,0.2)] dark:border-indigo-500/80 dark:bg-indigo-500/15 dark:text-indigo-200 dark:shadow-[0_0_0_1px_rgba(99,102,241,0.25)]'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
                     }`}
                   >
                     {preset}
@@ -115,8 +115,8 @@ export function Layer1BaseStack() {
                 onClick={() => setCustomJavaOpen(true)}
                 className={`rounded-md border px-2 py-1.5 text-xs font-medium transition-all ${
                   isJavaCustom
-                    ? 'border-amber-500/70 bg-amber-500/15 text-amber-200'
-                    : 'border-[#27272A] bg-[#09090B]/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                    ? 'border-amber-500/70 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
                 }`}
               >
                 Outra
@@ -131,7 +131,7 @@ export function Layer1BaseStack() {
                   placeholder="Ex.: 23, 24, 25, 11..."
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
-                <p className="flex items-center gap-1 text-[10px] text-amber-400/90">
+                <p className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
                   Versão customizada por sua conta e risco.
                 </p>
@@ -156,8 +156,8 @@ export function Layer1BaseStack() {
                     }}
                     className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all ${
                       active
-                        ? 'border-indigo-500/80 bg-indigo-500/15 text-indigo-200 shadow-[0_0_0_1px_rgba(99,102,241,0.25)]'
-                        : 'border-[#27272A] bg-[#09090B]/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                        ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-[0_0_0_1px_rgba(99,102,241,0.2)] dark:border-indigo-500/80 dark:bg-indigo-500/15 dark:text-indigo-200 dark:shadow-[0_0_0_1px_rgba(99,102,241,0.25)]'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
                     }`}
                   >
                     {preset}
@@ -169,8 +169,8 @@ export function Layer1BaseStack() {
                 onClick={() => setCustomBootOpen(true)}
                 className={`rounded-md border px-2 py-1.5 text-xs font-medium transition-all ${
                   isBootCustom
-                    ? 'border-amber-500/70 bg-amber-500/15 text-amber-200'
-                    : 'border-[#27272A] bg-[#09090B]/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                    ? 'border-amber-500/70 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
                 }`}
               >
                 Outra
@@ -187,7 +187,7 @@ export function Layer1BaseStack() {
                   placeholder="Ex.: 3.5.0, 4.0.0-M1, 2.7.18..."
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
-                <p className="flex items-center gap-1 text-[10px] text-amber-400/90">
+                <p className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
                   Versão customizada por sua conta e risco.
                 </p>

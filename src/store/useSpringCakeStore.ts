@@ -16,6 +16,8 @@ import type {
   WizardLayerId,
 } from '../types/springcake';
 
+export type AppTheme = 'dark' | 'light';
+
 interface SpringCakeStore {
   config: SpringCakeConfig;
   activeLayer: WizardLayerId;
@@ -23,6 +25,7 @@ interface SpringCakeStore {
   rightTab: 'prompt' | 'ollama';
   selectedModel: string;
   ollamaExecutionMode: OllamaExecutionMode;
+  theme: AppTheme;
 
   setActiveLayer: (layer: WizardLayerId) => void;
   nextLayer: () => void;
@@ -31,6 +34,8 @@ interface SpringCakeStore {
   setRightTab: (tab: 'prompt' | 'ollama') => void;
   setSelectedModel: (model: string) => void;
   setOllamaExecutionMode: (mode: OllamaExecutionMode) => void;
+  toggleTheme: () => void;
+  setTheme: (theme: AppTheme) => void;
 
   updateConfig: <K extends keyof SpringCakeConfig>(
     key: K,
@@ -68,6 +73,7 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
       rightTab: 'prompt',
       selectedModel: '',
       ollamaExecutionMode: 'Blueprint Completo',
+      theme: 'dark',
 
       setActiveLayer: (layer) => set({ activeLayer: layer }),
       nextLayer: () =>
@@ -83,6 +89,11 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
       setRightTab: (tab) => set({ rightTab: tab }),
       setSelectedModel: (model) => set({ selectedModel: model }),
       setOllamaExecutionMode: (mode) => set({ ollamaExecutionMode: mode }),
+      toggleTheme: () =>
+        set((state) => ({
+          theme: state.theme === 'dark' ? 'light' : 'dark',
+        })),
+      setTheme: (theme) => set({ theme }),
 
       updateConfig: (key, value) =>
         set((state) => {
@@ -272,6 +283,7 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
         promptFormat: state.promptFormat,
         selectedModel: state.selectedModel,
         ollamaExecutionMode: state.ollamaExecutionMode,
+        theme: state.theme,
       }),
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<SpringCakeStore> | undefined;

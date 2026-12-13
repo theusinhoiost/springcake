@@ -108,7 +108,7 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
             <button
               type="button"
               onClick={handleAbort}
-              className="flex items-center gap-1.5 rounded-md border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/25"
+              className="flex items-center gap-1.5 rounded-md border border-rose-500/50 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
             >
               <Square className="h-3 w-3 fill-current" />
               Parar
@@ -122,7 +122,7 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
                   ? `Usará o modelo leve detectado: ${lightModel}`
                   : 'Requer Ollama local rodando com OLLAMA_ORIGINS="*"'
               }
-              className="flex items-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-xs font-medium text-indigo-200 transition-all hover:border-indigo-400 hover:bg-indigo-500/25"
+              className="flex items-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 transition-all hover:border-indigo-500 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:border-indigo-400 dark:hover:bg-indigo-500/25"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#6366F1]" />
               Sugerir Entidades com IA
@@ -131,7 +131,7 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
         }
       >
         {isSuggesting && (
-          <div className="space-y-2 rounded-md border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs text-indigo-200">
+          <div className="space-y-2 rounded-md border border-indigo-500/30 bg-indigo-50 p-3 text-xs text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">
             <div className="flex items-center gap-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6366F1]" />
               <span>
@@ -141,12 +141,12 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
               </span>
             </div>
             {aiThinking && (
-              <div className="max-h-32 overflow-y-auto rounded border border-indigo-500/25 bg-[#09090B]/70 p-2">
-                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium text-indigo-300">
+              <div className="max-h-32 overflow-y-auto rounded border border-indigo-500/25 bg-white/80 p-2 dark:bg-[#09090B]/70">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
                   <Brain className="h-3 w-3 animate-pulse" />
                   Pensando nas entidades...
                 </div>
-                <pre className="whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-400">
+                <pre className="whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {aiThinking}
                 </pre>
               </div>
@@ -155,15 +155,15 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
         )}
 
         {aiError && (
-          <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
             <span>{aiError}</span>
           </div>
         )}
 
         {aiNote && !aiError && !isSuggesting && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+          <div className="flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#10B981]" />
             <span>{aiNote}</span>
           </div>
         )}
@@ -172,16 +172,16 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
           {config.entities.map((entity, index) => (
             <div
               key={entity.id}
-              className="rounded-md border border-[#27272A] bg-[#09090B]/70 p-3 transition-colors hover:border-zinc-700"
+              className="rounded-md border border-zinc-200 bg-zinc-50/80 p-3 transition-colors hover:border-zinc-300 dark:border-[#27272A] dark:bg-[#09090B]/70 dark:hover:border-zinc-700"
             >
               <div className="mb-2.5 flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-medium text-zinc-400">
+                <span className="font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                   Entidade #{index + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeEntity(entity.id)}
-                  className="rounded p-1 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                  className="rounded p-1 text-zinc-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
                   title="Remover entidade"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -233,7 +233,7 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
         <button
           type="button"
           onClick={addEntity}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-[#27272A] bg-[#09090B]/40 py-2 text-xs font-medium text-zinc-400 transition-colors hover:border-indigo-500/60 hover:bg-indigo-500/5 hover:text-indigo-200"
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-zinc-300 bg-zinc-50/60 py-2 text-xs font-medium text-zinc-600 transition-colors hover:border-indigo-500/60 hover:bg-indigo-50 hover:text-indigo-700 dark:border-[#27272A] dark:bg-[#09090B]/40 dark:text-zinc-400 dark:hover:bg-indigo-500/5 dark:hover:text-indigo-200"
         >
           <Plus className="h-3.5 w-3.5" />
           Adicionar Entidade

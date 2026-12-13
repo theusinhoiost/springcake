@@ -83,11 +83,11 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
   const CurrentIcon = current.icon;
 
   return (
-    <div className="flex h-full min-h-0 flex-col border-b border-[#27272A] lg:border-b-0 lg:border-r">
+    <div className="flex h-full min-h-0 flex-col border-b border-zinc-200 bg-zinc-50/70 transition-colors dark:border-[#27272A] dark:bg-[#09090B] lg:border-b-0 lg:border-r">
       {/* 6 Layer Navigation Tabs */}
       <nav
         aria-label="Camadas do Wizard"
-        className="shrink-0 border-b border-[#27272A] bg-[#09090B] px-3 py-2.5"
+        className="shrink-0 border-b border-zinc-200 bg-white px-3 py-2.5 dark:border-[#27272A] dark:bg-[#09090B]"
       >
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
           {LAYERS.map((layer) => {
@@ -100,13 +100,15 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
                 onClick={() => setActiveLayer(layer.id)}
                 className={`flex items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-[11px] font-medium transition-all ${
                   isActive
-                    ? 'border-[#6366F1]/80 bg-indigo-500/15 text-indigo-200 shadow-sm'
-                    : 'border-transparent bg-[#18181B]/70 text-zinc-400 hover:border-[#27272A] hover:text-zinc-200'
+                    ? 'border-indigo-500/80 bg-indigo-50 text-indigo-700 shadow-sm dark:border-[#6366F1]/80 dark:bg-indigo-500/15 dark:text-indigo-200'
+                    : 'border-transparent bg-zinc-100 text-zinc-600 hover:border-zinc-200 hover:text-zinc-900 dark:bg-[#18181B]/70 dark:text-zinc-400 dark:hover:border-[#27272A] dark:hover:text-zinc-200'
                 }`}
               >
                 <Icon
                   className={`h-3.5 w-3.5 shrink-0 ${
-                    isActive ? 'text-[#6366F1]' : 'text-zinc-500'
+                    isActive
+                      ? 'text-[#6366F1]'
+                      : 'text-zinc-400 dark:text-zinc-500'
                   }`}
                 />
                 <span className="truncate">{layer.shortLabel}</span>
@@ -119,14 +121,16 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
       {/* Active Layer Header + Scrollable Form */}
       <div className="flex-1 overflow-y-auto px-4 py-4">
         <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#27272A] bg-[#18181B] text-[#6366F1]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-[#6366F1] shadow-sm dark:border-[#27272A] dark:bg-[#18181B] dark:shadow-none">
             <CurrentIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-zinc-100">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Camada {activeLayer + 1}: {current.fullTitle}
             </h2>
-            <p className="text-xs text-zinc-400">{current.subtitle}</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {current.subtitle}
+            </p>
           </div>
         </div>
 
@@ -139,12 +143,12 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
       </div>
 
       {/* Bottom Stepper Footer */}
-      <div className="flex shrink-0 items-center justify-between border-t border-[#27272A] bg-[#09090B]/95 px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-t border-zinc-200 bg-white/95 px-4 py-3 dark:border-[#27272A] dark:bg-[#09090B]/95">
         <button
           type="button"
           onClick={prevLayer}
           disabled={activeLayer === 0}
-          className="flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#18181B] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Anterior
@@ -160,7 +164,7 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
               className={`h-1.5 rounded-full transition-all ${
                 activeLayer === layer.id
                   ? 'w-5 bg-[#6366F1]'
-                  : 'w-1.5 bg-zinc-700 hover:bg-zinc-500'
+                  : 'w-1.5 bg-zinc-300 hover:bg-zinc-400 dark:bg-zinc-700 dark:hover:bg-zinc-500'
               }`}
             />
           ))}

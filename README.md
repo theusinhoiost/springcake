@@ -42,6 +42,7 @@ O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** 
   - **Painel de Raciocínio (*Thinking*) ao Vivo:** acompanhe o pensamento do modelo em tempo real em um bloco colapsável (suporte nativo ao campo `thinking` do Ollama e a tags `<think>...</think>` em modelos como `qwen3` e `deepseek-r1`), com seletor de modo (`Auto` / `Ativo` / `Off`).
   - Streaming em tempo real com suporte a interrupção via `AbortController`.
 - **Carregar Exemplo (E-commerce):** preenche todas as 6 camadas com um projeto realista (*VelvetCart Commerce*) em 1 clique.
+- **Tema Claro & Escuro (Light / Dark Mode):** alterne instantaneamente entre Dark Mode e Light Mode pelo cabeçalho, com preferência salva no `localStorage`.
 - **Persistência Automática:** todo o estado é salvo automaticamente no `localStorage` via Zustand `persist`.
 
 ---
