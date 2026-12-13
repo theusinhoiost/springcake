@@ -5,6 +5,11 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.1] - 2026-12-13
+
+### Corrigido
+- **Contraste no Dark Mode (Camada 6 - Escopo Final):** corrigida a classe de fundo do card selecionado de `dark:bg-indigo-500/12` (opacidade inválida no Tailwind) para `dark:bg-indigo-500/15`, garantindo legibilidade do texto no tema escuro.
+
 ## [1.2.0] - 2026-12-13
 
 ### Adicionado
