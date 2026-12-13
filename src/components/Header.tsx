@@ -24,6 +24,9 @@ export function Header({ ollama }: HeaderProps) {
   const resetAll = useSpringCakeStore((s) => s.resetAll);
   const theme = useSpringCakeStore((s) => s.theme);
   const toggleTheme = useSpringCakeStore((s) => s.toggleTheme);
+  const language = useSpringCakeStore((s) => s.language);
+  const toggleLanguage = useSpringCakeStore((s) => s.toggleLanguage);
+  const en = language === 'en';
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export function Header({ ollama }: HeaderProps) {
           </span>
         </div>
         <span className="hidden text-xs text-zinc-500 lg:inline">
-          · Arquitetura Full-Stack em Camadas
+          · {en ? 'Layered Full-Stack Architecture' : 'Arquitetura Full-Stack em Camadas'}
         </span>
       </div>
 
@@ -75,8 +78,12 @@ export function Header({ ollama }: HeaderProps) {
               className="group flex items-center gap-2 px-2.5 py-1.5 text-xs transition-colors hover:bg-zinc-200/70 dark:hover:bg-zinc-800/70"
               title={
                 isOnline
-                  ? `Ollama Online (${ollama.models.length} modelos)`
-                  : 'Ollama Offline — Clique para ver instruções de OLLAMA_ORIGINS="*"'
+                  ? en
+                    ? `Ollama Online (${ollama.models.length} models)`
+                    : `Ollama Online (${ollama.models.length} modelos)`
+                  : en
+                    ? 'Ollama Offline — Click for OLLAMA_ORIGINS="*" instructions'
+                    : 'Ollama Offline — Clique para ver instruções de OLLAMA_ORIGINS="*"'
               }
             >
               <span className="relative flex h-2 w-2">
@@ -105,7 +112,9 @@ export function Header({ ollama }: HeaderProps) {
                   }
                 >
                   {isChecking
-                    ? 'Verificando...'
+                    ? en
+                      ? 'Checking...'
+                      : 'Verificando...'
                     : isOnline
                       ? `Online (${ollama.models.length})`
                       : 'Offline'}
@@ -122,7 +131,11 @@ export function Header({ ollama }: HeaderProps) {
               type="button"
               onClick={() => void ollama.refresh()}
               disabled={isChecking}
-              title="Reverificar conexão com Ollama local"
+              title={
+                en
+                  ? 'Re-check local Ollama connection'
+                  : 'Reverificar conexão com Ollama local'
+              }
               className="border-l border-zinc-200 px-2 py-1.5 text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 disabled:opacity-50 dark:border-[#27272A] dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100"
             >
               <RefreshCw
@@ -138,7 +151,7 @@ export function Header({ ollama }: HeaderProps) {
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                      Modelos Detectados ({ollama.models.length})
+                      {en ? 'Detected Models' : 'Modelos Detectados'} ({ollama.models.length})
                     </span>
                     <span className="font-mono text-[10px] text-emerald-600 dark:text-[#10B981]">
                       localhost:11434
@@ -146,8 +159,9 @@ export function Header({ ollama }: HeaderProps) {
                   </div>
                   {ollama.models.length === 0 ? (
                     <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                      Ollama está online, mas nenhum modelo foi baixado ainda.
-                      Execute{' '}
+                      {en
+                        ? 'Ollama is online, but no models have been pulled yet. Run '
+                        : 'Ollama está online, mas nenhum modelo foi baixado ainda. Execute '}
                       <code className="font-mono text-zinc-900 dark:text-zinc-200">
                         ollama pull qwen3-coder:30b
                       </code>
@@ -175,24 +189,32 @@ export function Header({ ollama }: HeaderProps) {
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                     <Info className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-                    Ollama Local Offline ou Bloqueado por CORS
+                    {en
+                      ? 'Local Ollama Offline or Blocked by CORS'
+                      : 'Ollama Local Offline ou Bloqueado por CORS'}
                   </div>
                   <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                    Para conectar o navegador diretamente à API local do Ollama (
+                    {en
+                      ? 'To connect the browser directly to the local Ollama API ('
+                      : 'Para conectar o navegador diretamente à API local do Ollama ('}
                     <code className="font-mono text-zinc-800 dark:text-zinc-300">
                       http://localhost:11434
                     </code>
-                    ), inicie o serviço liberando CORS com:
+                    {en
+                      ? '), start the service allowing CORS with:'
+                      : '), inicie o serviço liberando CORS com:'}
                   </p>
                   <pre className="overflow-x-auto rounded-md border border-zinc-200 bg-zinc-950 p-2 font-mono text-[11px] text-[#10B981] dark:border-[#27272A] dark:bg-[#09090B]">
                     OLLAMA_ORIGINS=&quot;*&quot; ollama serve
                   </pre>
                   <p className="text-[11px] text-zinc-500">
-                    No Linux com systemd, defina{' '}
+                    {en ? 'On Linux with systemd, set ' : 'No Linux com systemd, defina '}
                     <code className="font-mono text-zinc-700 dark:text-zinc-300">
                       Environment=&quot;OLLAMA_ORIGINS=*&quot;
                     </code>{' '}
-                    no override do serviço e reinicie o daemon.
+                    {en
+                      ? 'in the service override and restart the daemon.'
+                      : 'no override do serviço e reinicie o daemon.'}
                   </p>
                 </div>
               )}
@@ -206,18 +228,31 @@ export function Header({ ollama }: HeaderProps) {
           className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-indigo-500/50 hover:bg-indigo-50 hover:text-indigo-700 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-200"
         >
           <ShoppingBag className="h-3.5 w-3.5 text-[#6366F1]" />
-          <span className="hidden sm:inline">Carregar Exemplo (E-commerce)</span>
-          <span className="sm:hidden">Exemplo</span>
+          <span className="hidden sm:inline">
+            {en ? 'Load Example (E-commerce)' : 'Carregar Exemplo (E-commerce)'}
+          </span>
+          <span className="sm:hidden">{en ? 'Example' : 'Exemplo'}</span>
         </button>
 
         <button
           type="button"
           onClick={resetAll}
           className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:border-rose-500/40 hover:bg-rose-50 hover:text-rose-600 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
-          title="Limpar todas as camadas"
+          title={en ? 'Clear all layers' : 'Limpar todas as camadas'}
         >
           <Trash2 className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Limpar</span>
+          <span className="hidden sm:inline">{en ? 'Clear' : 'Limpar'}</span>
+        </button>
+
+        {/* Language Toggle (PT / EN) */}
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          aria-label={en ? 'Switch to Portuguese' : 'Mudar para Inglês'}
+          title={en ? 'Switch to Portuguese (PT-BR)' : 'Mudar para Inglês (EN)'}
+          className="flex h-8 items-center justify-center rounded-md border border-zinc-200 bg-white px-2 font-mono text-[11px] font-semibold text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          {en ? 'EN' : 'PT'}
         </button>
 
         {/* Light / Dark Theme Toggle */}
@@ -226,13 +261,21 @@ export function Header({ ollama }: HeaderProps) {
           onClick={toggleTheme}
           aria-label={
             theme === 'dark'
-              ? 'Alternar para tema claro'
-              : 'Alternar para tema escuro'
+              ? en
+                ? 'Switch to light theme'
+                : 'Alternar para tema claro'
+              : en
+                ? 'Switch to dark theme'
+                : 'Alternar para tema escuro'
           }
           title={
             theme === 'dark'
-              ? 'Alternar para tema claro'
-              : 'Alternar para tema escuro'
+              ? en
+                ? 'Switch to light theme'
+                : 'Alternar para tema claro'
+              : en
+                ? 'Switch to dark theme'
+                : 'Alternar para tema escuro'
           }
           className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >

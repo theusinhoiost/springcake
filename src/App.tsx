@@ -8,6 +8,7 @@ import { useSpringCakeStore } from './store/useSpringCakeStore';
 export function App() {
   const ollama = useOllamaStatus();
   const theme = useSpringCakeStore((s) => s.theme);
+  const language = useSpringCakeStore((s) => s.language);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -17,6 +18,10 @@ export function App() {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
+  }, [language]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-zinc-50 text-zinc-900 transition-colors dark:bg-[#09090B] dark:text-zinc-100">

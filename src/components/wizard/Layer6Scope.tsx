@@ -1,21 +1,34 @@
 import { Check } from 'lucide-react';
 import { DELIVERY_SCOPES } from '../../constants/presets';
+import { getDeliveryScopeText } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import { SectionCard } from '../ui/FormControls';
 
 export function Layer6Scope() {
   const config = useSpringCakeStore((s) => s.config);
   const updateConfig = useSpringCakeStore((s) => s.updateConfig);
+  const language = useSpringCakeStore((s) => s.language);
+  const en = language === 'en';
 
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Escopo Final de Entrega"
-        description="Escolha exatamente o que a IA deve entregar ao receber o prompt gerado."
+        title={en ? 'Final Delivery Scope' : 'Escopo Final de Entrega'}
+        description={
+          en
+            ? 'Choose exactly what the AI should deliver when given the generated prompt.'
+            : 'Escolha exatamente o que a IA deve entregar ao receber o prompt gerado.'
+        }
       >
         <div className="space-y-2.5">
           {DELIVERY_SCOPES.map((item) => {
             const active = config.deliveryScope === item.value;
+            const label = getDeliveryScopeText(
+              item.value,
+              item.title,
+              item.subtitle,
+              language
+            );
             return (
               <button
                 key={item.value}
@@ -29,10 +42,10 @@ export function Layer6Scope() {
               >
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    {item.title}
+                    {label.title}
                   </div>
                   <div className="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                    {item.subtitle}
+                    {label.subtitle}
                   </div>
                 </div>
                 <span

@@ -17,6 +17,7 @@ import type {
 } from '../types/springcake';
 
 export type AppTheme = 'dark' | 'light';
+export type AppLanguage = 'pt' | 'en';
 
 interface SpringCakeStore {
   config: SpringCakeConfig;
@@ -26,6 +27,7 @@ interface SpringCakeStore {
   selectedModel: string;
   ollamaExecutionMode: OllamaExecutionMode;
   theme: AppTheme;
+  language: AppLanguage;
 
   setActiveLayer: (layer: WizardLayerId) => void;
   nextLayer: () => void;
@@ -36,6 +38,8 @@ interface SpringCakeStore {
   setOllamaExecutionMode: (mode: OllamaExecutionMode) => void;
   toggleTheme: () => void;
   setTheme: (theme: AppTheme) => void;
+  toggleLanguage: () => void;
+  setLanguage: (language: AppLanguage) => void;
 
   updateConfig: <K extends keyof SpringCakeConfig>(
     key: K,
@@ -74,6 +78,7 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
       selectedModel: '',
       ollamaExecutionMode: 'Blueprint Completo',
       theme: 'dark',
+      language: 'pt',
 
       setActiveLayer: (layer) => set({ activeLayer: layer }),
       nextLayer: () =>
@@ -94,6 +99,11 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
           theme: state.theme === 'dark' ? 'light' : 'dark',
         })),
       setTheme: (theme) => set({ theme }),
+      toggleLanguage: () =>
+        set((state) => ({
+          language: state.language === 'pt' ? 'en' : 'pt',
+        })),
+      setLanguage: (language) => set({ language }),
 
       updateConfig: (key, value) =>
         set((state) => {
@@ -284,6 +294,7 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
         selectedModel: state.selectedModel,
         ollamaExecutionMode: state.ollamaExecutionMode,
         theme: state.theme,
+        language: state.language,
       }),
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<SpringCakeStore> | undefined;

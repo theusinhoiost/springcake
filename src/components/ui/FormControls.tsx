@@ -59,6 +59,7 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   columns?: 2 | 3 | 4;
+  getOptionLabel?: (option: T) => string;
 }
 
 export function SegmentedControl<T extends string>({
@@ -66,6 +67,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   columns,
+  getOptionLabel,
 }: SegmentedControlProps<T>) {
   const gridCols =
     columns === 2
@@ -93,7 +95,7 @@ export function SegmentedControl<T extends string>({
                 : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
             }`}
           >
-            {option}
+            {getOptionLabel ? getOptionLabel(option) : option}
           </button>
         );
       })}

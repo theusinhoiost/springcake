@@ -17,6 +17,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { OLLAMA_EXECUTION_MODES } from '../../constants/presets';
+import { translateOption } from '../../i18n/translations';
 import {
   formatModelSize,
   streamOllamaGenerate,
@@ -45,6 +46,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
   const setOllamaExecutionMode = useSpringCakeStore(
     (s) => s.setOllamaExecutionMode
   );
+  const language = useSpringCakeStore((s) => s.language);
+  const en = language === 'en';
 
   // Prompt Tab State
   const [copiedPrompt, setCopiedPrompt] = useState(false);
@@ -71,8 +74,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
   const thinkingFinishedRef = useRef<boolean>(false);
 
   const generatedPrompt = useMemo(
-    () => buildPrompt(config, promptFormat),
-    [config, promptFormat]
+    () => buildPrompt(config, promptFormat, undefined, language),
+    [config, promptFormat, language]
   );
 
   const stats = useMemo(
@@ -152,7 +155,9 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
     if (ollama.status !== 'online') {
       setStreamError(
-        'Ollama local está offline. Inicie o serviço com OLLAMA_ORIGINS="*" ollama serve e clique em atualizar.'
+        en
+          ? 'Local Ollama is offline. Start the service with OLLAMA_ORIGINS="*" ollama serve and click refresh.'
+          : 'Ollama local está offline. Inicie o serviço com OLLAMA_ORIGINS="*" ollama serve e clique em atualizar.'
       );
       return;
     }
@@ -160,12 +165,19 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
     const activeModel = selectedModel || ollama.models[0]?.name;
     if (!activeModel) {
       setStreamError(
-        'Nenhum modelo local encontrado no Ollama. Baixe um modelo com `ollama pull qwen3-coder:30b`.'
+        en
+          ? 'No local model found in Ollama. Pull a model with `ollama pull qwen3-coder:30b`.'
+          : 'Nenhum modelo local encontrado no Ollama. Baixe um modelo com `ollama pull qwen3-coder:30b`.'
       );
       return;
     }
 
-    const scopedPrompt = buildPrompt(config, promptFormat, ollamaExecutionMode);
+    const scopedPrompt = buildPrompt(
+      config,
+      promptFormat,
+      ollamaExecutionMode,
+      language
+    );
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -223,20 +235,32 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
           (summary.evalDurationNs / 1e9)
         ).toFixed(1);
         setStreamMeta(
-          `Concluído em ${elapsedSec}s · ${summary.evalCount} tokens (${tokPerSec} tok/s) · ${activeModel}`
+          en
+            ? `Completed in ${elapsedSec}s · ${summary.evalCount} tokens (${tokPerSec} tok/s) · ${activeModel}`
+            : `Concluído em ${elapsedSec}s · ${summary.evalCount} tokens (${tokPerSec} tok/s) · ${activeModel}`
         );
       } else {
-        setStreamMeta(`Concluído em ${elapsedSec}s · ${activeModel}`);
+        setStreamMeta(
+          en
+            ? `Completed in ${elapsedSec}s · ${activeModel}`
+            : `Concluído em ${elapsedSec}s · ${activeModel}`
+        );
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(1);
-        setStreamMeta(`Geração interrompida pelo usuário após ${elapsedSec}s.`);
+        setStreamMeta(
+          en
+            ? `Generation aborted by user after ${elapsedSec}s.`
+            : `Geração interrompida pelo usuário após ${elapsedSec}s.`
+        );
       } else {
         setStreamError(
           err instanceof Error
             ? err.message
-            : 'Erro inesperado durante a geração no Ollama.'
+            : en
+              ? 'Unexpected error while generating with Ollama.'
+              : 'Erro inesperado durante a geração no Ollama.'
         );
       }
     } finally {
@@ -268,7 +292,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
             }`}
           >
             <FileCode2 className="h-3.5 w-3.5 text-[#6366F1]" />
-            Prompt Gerado
+            {en ? 'Generated Prompt' : 'Prompt Gerado'}
           </button>
           <button
             type="button"
@@ -280,7 +304,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
             }`}
           >
             <Terminal className="h-3.5 w-3.5 text-emerald-600 dark:text-[#10B981]" />
-            Executar no Ollama
+            {en ? 'Run on Ollama' : 'Executar no Ollama'}
             {isStreaming && (
               <span className="ml-1 inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-[#10B981]" />
             )}
@@ -289,10 +313,13 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
 
         {/* Live Token Counter */}
         <div className="hidden items-center gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 sm:flex">
-          <span>{stats.words.toLocaleString('pt-BR')} palavras</span>
+          <span>
+            {stats.words.toLocaleString(en ? 'en-US' : 'pt-BR')}{' '}
+            {en ? 'words' : 'palavras'}
+          </span>
           <span className="text-zinc-300 dark:text-zinc-700">·</span>
           <span className="text-zinc-700 dark:text-zinc-300">
-            ~{stats.tokens.toLocaleString('pt-BR')} tokens
+            ~{stats.tokens.toLocaleString(en ? 'en-US' : 'pt-BR')} tokens
           </span>
         </div>
       </div>
@@ -305,7 +332,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
             {/* Format Toggle */}
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-medium text-zinc-500">
-                Formato:
+                {en ? 'Format:' : 'Formato:'}
               </span>
               <div className="inline-flex rounded-md border border-zinc-200 bg-white p-0.5 dark:border-[#27272A] dark:bg-[#09090B]">
                 <button
@@ -350,12 +377,12 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 {copiedPrompt ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    Copiado!
+                    {en ? 'Copied!' : 'Copiado!'}
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copiar Prompt
+                    {en ? 'Copy Prompt' : 'Copiar Prompt'}
                   </>
                 )}
               </button>
@@ -366,7 +393,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
               >
                 <Download className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                Baixar .md
+                {en ? 'Download .md' : 'Baixar .md'}
               </button>
             </div>
           </div>
@@ -394,7 +421,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 >
                   <span className="flex items-center gap-1.5">
                     <Cpu className="h-3 w-3 text-[#6366F1]" />
-                    Modelo Local (Ollama)
+                    {en ? 'Local Model (Ollama)' : 'Modelo Local (Ollama)'}
                   </span>
                   <button
                     type="button"
@@ -406,7 +433,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                         ollama.status === 'checking' ? 'animate-spin' : ''
                       }`}
                     />
-                    Atualizar
+                    {en ? 'Refresh' : 'Atualizar'}
                   </button>
                 </label>
                 <select
@@ -423,8 +450,12 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   {ollama.models.length === 0 ? (
                     <option value="">
                       {ollama.status === 'checking'
-                        ? 'Detectando modelos...'
-                        : 'Nenhum modelo detectado'}
+                        ? en
+                          ? 'Detecting models...'
+                          : 'Detectando modelos...'
+                        : en
+                          ? 'No models detected'
+                          : 'Nenhum modelo detectado'}
                     </option>
                   ) : (
                     ollama.models.map((m) => (
@@ -443,7 +474,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   htmlFor="ollama-mode-select"
                   className="mb-1 block text-[11px] font-medium text-zinc-600 dark:text-zinc-400"
                 >
-                  Modo de Execução
+                  {en ? 'Execution Mode' : 'Modo de Execução'}
                 </label>
                 <select
                   id="ollama-mode-select"
@@ -458,7 +489,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 >
                   {OLLAMA_EXECUTION_MODES.map((mode) => (
                     <option key={mode} value={mode}>
-                      {mode}
+                      {translateOption(mode, language)}
                     </option>
                   ))}
                 </select>
@@ -475,7 +506,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     className="flex items-center gap-1.5 rounded-md border border-rose-500/60 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
-                    Interromper
+                    {en ? 'Stop' : 'Interromper'}
                   </button>
                 ) : (
                   <button
@@ -484,23 +515,27 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     className="flex items-center gap-1.5 rounded-md bg-[#6366F1] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
-                    Gerar no Ollama
+                    {en ? 'Run on Ollama' : 'Gerar no Ollama'}
                   </button>
                 )}
 
                 {/* Thinking Mode Selector */}
                 <div
                   className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white p-0.5 dark:border-[#27272A] dark:bg-[#09090B]"
-                  title="Controla a exibição do raciocínio (thinking) para modelos compatíveis como Qwen3 e DeepSeek-R1"
+                  title={
+                    en
+                      ? 'Controls thinking/reasoning display for compatible models like Qwen3 and DeepSeek-R1'
+                      : 'Controla a exibição do raciocínio (thinking) para modelos compatíveis como Qwen3 e DeepSeek-R1'
+                  }
                 >
                   <span className="flex items-center gap-1 pl-1.5 pr-1 text-[10px] font-medium text-zinc-500">
                     <Brain className="h-3 w-3 text-[#6366F1]" />
-                    Pensamento:
+                    {en ? 'Thinking:' : 'Pensamento:'}
                   </span>
                   {(
                     [
                       { value: 'auto', label: 'Auto' },
-                      { value: 'on', label: 'Ativo' },
+                      { value: 'on', label: en ? 'On' : 'Ativo' },
                       { value: 'off', label: 'Off' },
                     ] as const
                   ).map((opt) => (
@@ -524,19 +559,19 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 {streamPhase === 'loading' && (
                   <span className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6366F1]" />
-                    Carregando modelo...
+                    {en ? 'Loading model...' : 'Carregando modelo...'}
                   </span>
                 )}
                 {streamPhase === 'thinking' && (
                   <span className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-300">
                     <Brain className="h-3.5 w-3.5 animate-pulse text-[#6366F1]" />
-                    Pensando...
+                    {en ? 'Thinking...' : 'Pensando...'}
                   </span>
                 )}
                 {streamPhase === 'generating' && (
                   <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-[#10B981]">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Gerando resposta...
+                    {en ? 'Generating response...' : 'Gerando resposta...'}
                   </span>
                 )}
               </div>
@@ -551,12 +586,12 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   {copiedOutput ? (
                     <>
                       <Check className="h-3 w-3 text-emerald-600 dark:text-[#10B981]" />
-                      Copiado
+                      {en ? 'Copied' : 'Copiado'}
                     </>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      Copiar Saída
+                      {en ? 'Copy Output' : 'Copiar Saída'}
                     </>
                   )}
                 </button>
@@ -573,7 +608,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   className="flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-900 disabled:opacity-40 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
                 >
                   <Eraser className="h-3 w-3" />
-                  Limpar
+                  {en ? 'Clear' : 'Limpar'}
                 </button>
               </div>
             </div>
@@ -583,12 +618,15 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
                 <div className="space-y-1">
                   <div className="font-medium">
-                    Ollama não detectado em{' '}
+                    {en
+                      ? 'Ollama not detected at '
+                      : 'Ollama não detectado em '}
                     <code className="font-mono">http://localhost:11434</code>
                   </div>
                   <p className="text-[11px] text-amber-800/90 dark:text-amber-200/80">
-                    Para executar modelos localmente a partir do navegador,
-                    inicie o Ollama liberando CORS:{' '}
+                    {en
+                      ? 'To run models locally from the browser, start Ollama with CORS enabled: '
+                      : 'Para executar modelos localmente a partir do navegador, inicie o Ollama liberando CORS: '}
                     <code className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[#10B981] dark:bg-black/40">
                       OLLAMA_ORIGINS=&quot;*&quot; ollama serve
                     </code>
@@ -625,10 +663,16 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                         />
                         <span className="text-xs font-medium text-indigo-800 dark:text-indigo-200">
                           {streamPhase === 'thinking'
-                            ? 'Raciocínio do modelo em andamento...'
+                            ? en
+                              ? 'Model thinking in progress...'
+                              : 'Raciocínio do modelo em andamento...'
                             : thinkingDurationSec !== null
-                              ? `Raciocínio do modelo (${thinkingDurationSec}s)`
-                              : 'Raciocínio do modelo'}
+                              ? en
+                                ? `Model thinking (${thinkingDurationSec}s)`
+                                : `Raciocínio do modelo (${thinkingDurationSec}s)`
+                              : en
+                                ? 'Model thinking'
+                                : 'Raciocínio do modelo'}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -639,7 +683,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                               .split(/\s+/)
                               .filter(Boolean).length
                           }{' '}
-                          palavras
+                          {en ? 'words' : 'palavras'}
                         </span>
                         {thinkingOpen ? (
                           <ChevronDown className="h-3.5 w-3.5" />
@@ -668,11 +712,13 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-white p-4 text-xs text-zinc-600 dark:border-[#27272A] dark:bg-[#18181B]/60 dark:text-zinc-400">
                     <Loader2 className="h-4 w-4 animate-spin text-[#6366F1]" />
                     <span>
-                      Inicializando{' '}
+                      {en ? 'Initializing ' : 'Inicializando '}
                       <code className="font-mono text-zinc-900 dark:text-zinc-200">
                         {selectedModel}
                       </code>{' '}
-                      e aguardando os primeiros tokens...
+                      {en
+                        ? 'and waiting for the first tokens...'
+                        : 'e aguardando os primeiros tokens...'}
                     </span>
                   </div>
                 )}
@@ -696,23 +742,30 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   <Terminal className="h-5 w-5" />
                 </div>
                 <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                  Pronto para executar localmente via Ollama
+                  {en
+                    ? 'Ready to run locally via Ollama'
+                    : 'Pronto para executar localmente via Ollama'}
                 </p>
                 <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-zinc-500">
-                  Escolha o modelo local, selecione o modo de execução e clique
-                  em{' '}
+                  {en
+                    ? 'Choose a local model, select the execution mode, and click '
+                    : 'Escolha o modelo local, selecione o modo de execução e clique em '}
                   <strong className="text-zinc-700 dark:text-zinc-300">
-                    Gerar no Ollama
+                    {en ? 'Run on Ollama' : 'Gerar no Ollama'}
                   </strong>
-                  . Em modelos com raciocínio (como{' '}
+                  {en
+                    ? '. On reasoning models (such as '
+                    : '. Em modelos com raciocínio (como '}
                   <code className="font-mono text-zinc-700 dark:text-zinc-300">
                     qwen3
                   </code>{' '}
-                  e{' '}
+                  {en ? 'and' : 'e'}{' '}
                   <code className="font-mono text-zinc-700 dark:text-zinc-300">
                     deepseek-r1
                   </code>
-                  ), você acompanha o pensamento ao vivo acima da resposta.
+                  {en
+                    ? '), you can follow the live thinking process above the response.'
+                    : '), você acompanha o pensamento ao vivo acima da resposta.'}
                 </p>
               </div>
             )}

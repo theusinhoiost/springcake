@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { THEME_PRESETS } from '../../constants/presets';
+import { getPresetDescription, translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import {
   FieldLabel,
@@ -12,12 +13,19 @@ export function Layer3DesignSystem() {
   const config = useSpringCakeStore((s) => s.config);
   const updateConfig = useSpringCakeStore((s) => s.updateConfig);
   const applyThemePreset = useSpringCakeStore((s) => s.applyThemePreset);
+  const language = useSpringCakeStore((s) => s.language);
+  const en = language === 'en';
+  const optLabel = (v: string) => translateOption(v, language);
 
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Presets de Tema (1 Clique)"
-        description="Preenche automaticamente paleta, superfície, tipografia e estilo de bordas."
+        title={en ? 'Theme Presets (1 Click)' : 'Presets de Tema (1 Clique)'}
+        description={
+          en
+            ? 'Automatically fills palette, surface, typography, and border style.'
+            : 'Preenche automaticamente paleta, superfície, tipografia e estilo de bordas.'
+        }
       >
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {THEME_PRESETS.map((preset) => {
@@ -69,7 +77,7 @@ export function Layer3DesignSystem() {
                   )}
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">
-                  {preset.description}
+                  {getPresetDescription(preset.id, preset.description, language)}
                 </p>
                 <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-zinc-500">
                   <span>BG {preset.backgroundColor}</span>
@@ -83,12 +91,21 @@ export function Layer3DesignSystem() {
       </SectionCard>
 
       <SectionCard
-        title="Customização Manual de Tokens"
-        description="Ajuste cores exatas, fonte, raios de borda e estrutura do shell."
+        title={
+          en ? 'Manual Token Customization' : 'Customização Manual de Tokens'
+        }
+        description={
+          en
+            ? 'Fine-tune exact colors, font, border radius, and shell layout.'
+            : 'Ajuste cores exatas, fonte, raios de borda e estrutura do shell.'
+        }
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <FieldLabel label="Cor Primária" hint="Hex + Color Picker" />
+            <FieldLabel
+              label={en ? 'Primary Color' : 'Cor Primária'}
+              hint="Hex + Color Picker"
+            />
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -114,7 +131,10 @@ export function Layer3DesignSystem() {
           </div>
 
           <div>
-            <FieldLabel label="Cor de Fundo" hint="Canvas principal" />
+            <FieldLabel
+              label={en ? 'Background Color' : 'Cor de Fundo'}
+              hint={en ? 'Main canvas' : 'Canvas principal'}
+            />
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -142,7 +162,9 @@ export function Layer3DesignSystem() {
           </div>
 
           <div>
-            <FieldLabel label="Cor de Superfície / Card" />
+            <FieldLabel
+              label={en ? 'Surface / Card Color' : 'Cor de Superfície / Card'}
+            />
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -168,7 +190,9 @@ export function Layer3DesignSystem() {
           </div>
 
           <div>
-            <FieldLabel label="Tipografia Principal" />
+            <FieldLabel
+              label={en ? 'Primary Typography' : 'Tipografia Principal'}
+            />
             <input
               type="text"
               value={config.fontFamily}
@@ -180,7 +204,7 @@ export function Layer3DesignSystem() {
         </div>
 
         <div>
-          <FieldLabel label="Estilo de Bordas" />
+          <FieldLabel label={en ? 'Border Style' : 'Estilo de Bordas'} />
           <SegmentedControl
             options={[
               'Arredondadas 12px',
@@ -190,11 +214,12 @@ export function Layer3DesignSystem() {
             value={config.borderStyle}
             onChange={(v) => updateConfig('borderStyle', v)}
             columns={3}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <div>
-          <FieldLabel label="Estrutura de Layout" />
+          <FieldLabel label={en ? 'Layout Structure' : 'Estrutura de Layout'} />
           <SegmentedControl
             options={[
               'Sidebar Fixa + Header',
@@ -203,6 +228,7 @@ export function Layer3DesignSystem() {
             value={config.layoutStyle}
             onChange={(v) => updateConfig('layoutStyle', v)}
             columns={2}
+            getOptionLabel={optLabel}
           />
         </div>
       </SectionCard>

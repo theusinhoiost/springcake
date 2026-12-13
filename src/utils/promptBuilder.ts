@@ -1,3 +1,5 @@
+import type { AppLanguage } from '../store/useSpringCakeStore';
+import { translateOption } from '../i18n/translations';
 import type {
   AssetOption,
   BackendArchitecture,
@@ -50,7 +52,34 @@ function getBorderRadiusPx(style: BorderStyle): string {
   }
 }
 
-function getArchitectureRules(arch: BackendArchitecture, basePkg: string): string[] {
+function getArchitectureRules(
+  arch: BackendArchitecture,
+  basePkg: string,
+  language: AppLanguage = 'pt'
+): string[] {
+  if (language === 'en') {
+    switch (arch) {
+      case 'Camadas Tradicionais':
+        return [
+          `Traditional Layered organization under \`${basePkg}\`: \`controller/\`, \`service/\`, \`repository/\`, \`domain/entity/\`, \`dto/request/\`, \`dto/response/\`, \`mapper/\`, \`exception/\`, \`config/\`.`,
+          'Controllers must stay thin: input validation only, delegation to Services, and returning `ResponseEntity` with semantic HTTP status codes.',
+          'Business rules and transactions (`@Transactional`) belong exclusively to the `service` layer.',
+        ];
+      case 'Hexagonal':
+        return [
+          `Hexagonal Architecture (Ports & Adapters) under \`${basePkg}\`: \`domain/model/\`, \`domain/exception/\`, \`application/port/in/\`, \`application/port/out/\`, \`application/service/\`, \`adapter/in/web/\`, \`adapter/out/persistence/\`, \`infrastructure/config/\`.`,
+          'The domain core (`domain/`) must be 100% framework-agnostic (no `@Entity` or `@Service` annotations leaking into pure domain models).',
+          'All external communication happens through port interfaces (`in` for use cases, `out` for persistence/integrations) implemented by adapters.',
+        ];
+      case 'Clean Architecture':
+        return [
+          `Clean Architecture organization under \`${basePkg}\`: \`domain/entity/\`, \`domain/valueobject/\`, \`usecase/\`, \`gateway/\`, \`interfaceadapter/controller/\`, \`interfaceadapter/mapper/\`, \`infrastructure/persistence/\`, \`infrastructure/security/\`, \`infrastructure/config/\`.`,
+          'Strict dependency rule: dependencies always point inward (Infrastructure -> Interface Adapters -> Use Cases -> Domain).',
+          'Use Cases encapsulate a cohesive business action with explicit Input/Output contracts.',
+        ];
+    }
+  }
+
   switch (arch) {
     case 'Camadas Tradicionais':
       return [
@@ -124,8 +153,12 @@ interface PromptSections {
 function buildSections(
   config: SpringCakeConfig,
   overrideScope?: DeliveryScope,
-  ollamaMode?: OllamaExecutionMode
+  ollamaMode?: OllamaExecutionMode,
+  language: AppLanguage = 'pt'
 ): PromptSections {
+  if (language === 'en') {
+    return buildSectionsEn(config, overrideScope, ollamaMode);
+  }
   const effectiveProjectName =
     config.projectName.trim() || 'Projeto Full-Stack Spring Boot';
   const effectiveDescription =
@@ -606,12 +639,490 @@ function buildSections(
   };
 }
 
+function buildSectionsEn(
+  config: SpringCakeConfig,
+  overrideScope?: DeliveryScope,
+  ollamaMode?: OllamaExecutionMode
+): PromptSections {
+  const effectiveProjectName =
+    config.projectName.trim() || 'Full-Stack Spring Boot Project';
+  const effectiveDescription =
+    config.projectDescription.trim() ||
+    'Modern Full-Stack web application with a resilient RESTful Spring Boot backend and a responsive productivity-oriented UI.';
+  const basePackage = slugifyPackage(effectiveProjectName);
+  const isApiOnly = config.frontendFramework === 'Nenhum (Apenas API)';
+  const isMongo = config.database === 'MongoDB';
+  const isDarkTheme = isDarkHex(config.backgroundColor);
+  const effectiveScope = overrideScope ?? config.deliveryScope;
+
+  const roleLines: string[] = [
+    'Act as a Principal Software Architect (Staff Full-Stack Engineer) and Design Systems Specialist with deep mastery of modern Java/Spring Boot, scalable frontend engineering, and high-craft UI/UX.',
+    'Deliver production-ready, complete, strongly-typed, idiomatic code — no vague placeholders, no "// TODO: implement here" comments, and no critical omissions.',
+  ];
+  if (ollamaMode && ollamaMode !== 'Blueprint Completo') {
+    roleLines.push(
+      `FOCUSED EXECUTION MODE: Concentrate 100% of your response on **${translateOption(ollamaMode, 'en')}**, strictly following the architectural decisions and tokens defined below.`
+    );
+  }
+
+  const projectContextLines = [
+    `- **Project Name:** ${effectiveProjectName}`,
+    `- **Base Java Package:** \`${basePackage}\``,
+    `- **Overview:** ${effectiveDescription}`,
+    `- **Stack Profile:** Spring Boot ${config.springBootVersion} Backend (Java ${config.javaVersion}) + ${
+      isApiOnly
+        ? 'Headless REST API (No coupled Frontend)'
+        : `${config.frontendFramework} (${config.styling})`
+    }`,
+  ];
+
+  const effectiveJava = config.javaVersion.trim() || '21';
+  const effectiveBoot = config.springBootVersion.trim() || '3.4';
+  const effectiveBuildVersion = config.buildToolVersion.trim();
+  const parsedJavaMajor = parseInt(effectiveJava, 10);
+  const isLegacyBoot2 = effectiveBoot.startsWith('2.');
+
+  const buildLabel =
+    config.buildTool === 'Maven'
+      ? `Maven${effectiveBuildVersion ? ` ${effectiveBuildVersion}` : ''} (\`pom.xml\`)`
+      : `Gradle${effectiveBuildVersion ? ` ${effectiveBuildVersion}` : ''} Kotlin DSL (\`build.gradle.kts\`)`;
+
+  const backendLines: string[] = [
+    `- **Runtime & Framework:** Java ${effectiveJava} + Spring Boot ${effectiveBoot} + ${buildLabel}.`,
+  ];
+
+  if (effectiveBuildVersion) {
+    backendLines.push(
+      config.buildTool === 'Maven'
+        ? `- **Custom Maven Version (${effectiveBuildVersion}):** Pin the wrapper version in \`.mvn/wrapper/maven-wrapper.properties\` and validate plugin compatibility in \`pom.xml\`.`
+        : `- **Custom Gradle Version (${effectiveBuildVersion}):** Pin the distribution in \`gradle/wrapper/gradle-wrapper.properties\` and ensure compatibility with Java ${effectiveJava} and Spring Boot ${effectiveBoot}.`
+    );
+  }
+
+  if (isLegacyBoot2) {
+    backendLines.push(
+      `- **Namespace (Spring Boot ${effectiveBoot} — Legacy):** Since Spring Boot 2.x was selected, use \`javax.*\` (\`javax.persistence.*\`, \`javax.validation.*\`) compatible with Spring Boot ${effectiveBoot} and warn if any library requires Jakarta EE 10.`
+    );
+  } else {
+    backendLines.push(
+      `- **Mandatory Namespace (Spring Boot ${effectiveBoot}):** Strictly use \`jakarta.*\` (\`jakarta.persistence.*\`, \`jakarta.validation.*\`, \`jakarta.servlet.*\`). Never use legacy \`javax.*\` packages.`
+    );
+  }
+
+  if (effectiveBoot === '3.4') {
+    backendLines.push(
+      '- **Spring Boot 3.4 Conventions:** Prefer `RestClient` for synchronous HTTP calls, leverage native Structured Logging, and use `@MockitoBean` in slice tests instead of the deprecated `@MockBean`.'
+    );
+  } else if (effectiveBoot === '3.3') {
+    backendLines.push(
+      '- **Spring Boot 3.3 Conventions:** Use `RestClient` or `HttpInterface` for external calls, Spring Data JPA 3.3, and observability via Micrometer/Actuator.'
+    );
+  } else {
+    backendLines.push(
+      `- **Spring Boot ${effectiveBoot} Conventions (Custom Version):** Ensure exact dependency, starter, and plugin compatibility with the official Spring Boot \`${effectiveBoot}\` BOM and avoid removed or deprecated APIs.`
+    );
+  }
+
+  if (effectiveJava === '21' || (!Number.isNaN(parsedJavaMajor) && parsedJavaMajor >= 21)) {
+    backendLines.push(
+      `- **Java ${effectiveJava} Features:** Enable Virtual Threads (\`spring.threads.virtual.enabled=true\` in \`application.yml\`), use Pattern Matching for \`switch\`, Text Blocks, and Sequenced Collections where they improve clarity, compiling with \`java.version=${effectiveJava}\`.`
+    );
+  } else if (effectiveJava === '17') {
+    backendLines.push(
+      '- **Java 17 Features:** Use Switch Expressions, Text Blocks, Sealed Classes where appropriate, and the modern `java.time.*` API.'
+    );
+  } else {
+    backendLines.push(
+      `- **Java ${effectiveJava} Features (Custom Version):** Configure \`java.version\` / toolchain to \`${effectiveJava}\` and use only language features supported by that version.`
+    );
+  }
+
+  if (isMongo) {
+    backendLines.push(
+      '- **Persistence (MongoDB):** Use `spring-boot-starter-data-mongodb`, documents annotated with `@Document`, explicit indexes via `@Indexed`/`@CompoundIndex`, and `MongoRepository`.'
+    );
+  } else {
+    backendLines.push(
+      `- **Persistence (${config.database}):** Use \`spring-boot-starter-data-jpa\` with Hibernate, explicit column/constraint mapping (\`@Column\`, \`@Table(indexes = ...)\`), \`LAZY\` fetch type on \`@ManyToOne\`/\`@OneToMany\` relationships to avoid N+1, and \`open-in-view: false\`.`
+    );
+  }
+
+  if (config.migrations === 'Flyway') {
+    backendLines.push(
+      isMongo
+        ? '- **Migrations:** Since MongoDB is selected, provide versioned initialization/index scripts (or Mongock setup) instead of Flyway SQL, keeping deterministic schema control.'
+        : '- **Migrations (Flyway):** Set `spring.jpa.hibernate.ddl-auto: validate` and deliver complete versioned SQL scripts in `src/main/resources/db/migration/V1__create_initial_schema.sql` compatible with ' +
+            config.database +
+            '.'
+    );
+  } else if (config.migrations === 'Liquibase') {
+    backendLines.push(
+      isMongo
+        ? '- **Migrations:** Provide structured MongoDB changesets (Liquibase MongoDB / indexes) ensuring reproducibility across environments.'
+        : '- **Migrations (Liquibase):** Set `spring.jpa.hibernate.ddl-auto: validate` and deliver `src/main/resources/db/changelog/db.changelog-master.yaml` with atomic changesets and explicit constraints.'
+    );
+  } else {
+    backendLines.push(
+      '- **Migrations (None):** Configure a `dev` profile with controlled automatic schema creation and document indexes/constraints directly on entities.'
+    );
+  }
+
+  backendLines.push(
+    ...getArchitectureRules(config.architecture, basePackage, 'en').map(
+      (r) => `- ${r}`
+    )
+  );
+
+  if (config.useJavaRecords) {
+    backendLines.push(
+      '- **Java Records for DTOs (Mandatory):** Model ALL Request and Response DTOs as immutable `public record`s. Apply Jakarta Bean Validation annotations (`@NotBlank`, `@NotNull`, `@Positive`, `@Email`, `@Size`) directly on request record components and enforce `@Valid` on all `@RequestBody` parameters.'
+    );
+  } else {
+    backendLines.push(
+      '- **Traditional Class DTOs:** Model Request/Response DTOs as dedicated classes separate from persistence entities, with Jakarta Bean Validation `@Valid` on incoming payloads.'
+    );
+  }
+
+  if (config.useLombok) {
+    backendLines.push(
+      '- **Lombok (Best Practices):** Use `@RequiredArgsConstructor` for constructor dependency injection (never field `@Autowired`), `@Getter`, `@Builder`, and `@Slf4j`. On JPA `@Entity` classes, NEVER use `@Data` (avoid `equals/hashCode` bugs and lazy proxy `toString` cycles); prefer `@Getter`, `@Setter`, `@NoArgsConstructor(access = AccessLevel.PROTECTED)`, and identifier-based `equals/hashCode`.'
+    );
+  } else {
+    backendLines.push(
+      '- **No Lombok:** Write explicit constructors for dependency injection, required getters/setters, and `LoggerFactory.getLogger(...)` via SLF4J without relying on Lombok annotation processing.'
+    );
+  }
+
+  if (config.errorHandlingStrategy === 'ProblemDetail (RFC 7807)') {
+    backendLines.push(
+      '- **Global Error Handling — RFC 7807 (`ProblemDetail`):** Enable `spring.mvc.problemdetails.enabled=true` and build a centralized `@RestControllerAdvice` extending `ResponseEntityExceptionHandler`, returning standardized `org.springframework.http.ProblemDetail` with `type`, `title`, `status`, `detail`, `instance`, `timestamp`, `traceId`, and `fieldErrors` covering `MethodArgumentNotValidException` (400), `EntityNotFoundException` (404), concurrency/duplication conflicts (`ObjectOptimisticLockingFailureException` / 409), and business rule violations (422).'
+    );
+  } else if (config.errorHandlingStrategy === 'Envelope JSON Customizado') {
+    backendLines.push(
+      '- **Global Error Handling — Custom JSON Envelope:** Build a centralized `@RestControllerAdvice` with a consistent `ApiErrorResponse` DTO (`timestamp`, `status`, `code`, `message`, `path`, `traceId`, `violations[]`) and typed domain exception hierarchy (`DomainException`, `ResourceNotFoundException`, `BusinessRuleException`, `ConflictException`).'
+    );
+  } else {
+    backendLines.push(
+      '- **Error Handling — Spring Default:** Use `ResponseStatusException` and standard Spring Web validation annotations without exposing stacktraces in production (`server.error.include-stacktrace: never`).'
+    );
+  }
+
+  if (config.useSwagger) {
+    backendLines.push(
+      `- **OpenAPI 3 / Swagger UI Docs:** Add \`springdoc-openapi-starter-webmvc-ui\`, create an \`OpenApiConfig\` class with \`@OpenAPIDefinition\` metadata (title, version, description)${
+        config.authType !== 'Nenhuma'
+          ? ' and a global `BearerAuth` (JWT) security scheme enabled in the Authorize button'
+          : ''
+      }, and annotate all Controllers/Endpoints with \`@Tag\`, \`@Operation\`, and \`@ApiResponses\` exposing \`/swagger-ui.html\` and \`/v3/api-docs\`.`
+    );
+  }
+
+  if (config.cacheStrategy === 'Redis (Distribuído)') {
+    backendLines.push(
+      '- **Distributed Cache (Redis):** Add `spring-boot-starter-data-redis` + `spring-boot-starter-cache`, enable `@EnableCaching`, configure `RedisCacheManager` with JSON serialization (`GenericJackson2JsonRedisSerializer` + `JavaTimeModule`), explicit per-region TTLs, environment key prefix, and strict invalidation via `@Cacheable`, `@CachePut`, and `@CacheEvict`.'
+    );
+  } else if (config.cacheStrategy === 'Caffeine (In-Memory)') {
+    backendLines.push(
+      '- **In-Memory Cache (Caffeine):** Add `spring-boot-starter-cache` + `com.github.ben-manes.caffeine:caffeine`, enable `@EnableCaching`, configure `CaffeineCacheManager` with explicit `maximumSize` and `expireAfterWrite` limits for frequent reads and `@CacheEvict` on writes.'
+    );
+  }
+
+  const isolationGuidanceEn: Record<SpringCakeConfig['isolationLevel'], string> = {
+    'Padrão do Banco':
+      'use the database default isolation level (`Isolation.DEFAULT`) keeping transactions short and focused.',
+    READ_COMMITTED:
+      'explicitly configure `Isolation.READ_COMMITTED` on critical operations, preventing Dirty Reads with high concurrent throughput.',
+    REPEATABLE_READ:
+      'explicitly configure `Isolation.REPEATABLE_READ` on critical financial/inventory transactions to prevent Dirty Reads and Non-Repeatable Reads, handling potential serialization conflicts.',
+    SERIALIZABLE:
+      'explicitly configure `Isolation.SERIALIZABLE` on highest-criticality operations (preventing Phantom Reads and Write Skew) combined with exponential retry for transient serialization failures.',
+  };
+
+  if (config.acidStrictMode || config.isolationLevel !== 'Padrão do Banco') {
+    backendLines.push(
+      `- **Transactions, ACID Compliance & Isolation (\`${translateOption(config.isolationLevel, 'en')}\`):** ${isolationGuidanceEn[config.isolationLevel]}${
+        config.acidStrictMode
+          ? ' Enforce strict ACID guarantees: `@Transactional(readOnly = true)` on all query methods, `@Transactional(rollbackFor = Exception.class)` on composite writes, optimistic locking (`@Version`) on concurrent entities, idempotency keys on critical operations, and zero external HTTP calls inside open transactions.'
+          : ''
+      }`
+    );
+  }
+
+  if (config.testingStrategies.length > 0) {
+    const testDetails: string[] = [];
+    if (config.testingStrategies.includes('Unitários (JUnit 5 + Mockito)')) {
+      testDetails.push(
+        'Unit tests with JUnit 5 + Mockito + AssertJ (AAA / Given-When-Then) covering critical business rules and edge cases'
+      );
+    }
+    if (config.testingStrategies.includes('Integração (Testcontainers)')) {
+      testDetails.push(
+        `Real integration tests with **Testcontainers** (` +
+          (isMongo ? 'MongoDBContainer' : `${config.database}Container`) +
+          (config.cacheStrategy === 'Redis (Distribuído)' ? ' + RedisContainer' : '') +
+          `) using Spring Boot ${config.springBootVersion} \`@ServiceConnection\` to validate migrations, ACID transactions, and end-to-end persistence`
+      );
+    }
+    if (
+      config.testingStrategies.includes('Slice Tests (@WebMvcTest / @DataJpaTest)')
+    ) {
+      testDetails.push(
+        `Slice Tests (\`@WebMvcTest\` validating JSON serialization, Bean Validation, and HTTP status codes + \`@DataJpaTest\` validating custom queries)${
+          config.springBootVersion === '3.4' ? ' using `@MockitoBean`' : ''
+        }`
+      );
+    }
+    if (config.testingStrategies.includes('Arquitetura (ArchUnit)')) {
+      testDetails.push(
+        `Architecture tests with **ArchUnit** automatically enforcing ${translateOption(config.architecture, 'en')} dependency rules during build`
+      );
+    }
+    backendLines.push(`- **Automated Testing Strategy:** ${testDetails.join('; ')}.`);
+  }
+
+  if (config.observability === 'Actuator + Micrometer') {
+    backendLines.push(
+      '- **Observability (Actuator + Micrometer):** Add `spring-boot-starter-actuator`, expose `/actuator/health` (with liveness/readiness probes), `/actuator/info`, and `/actuator/metrics`, with structured logs containing `traceId`.'
+    );
+  } else if (config.observability === 'Prometheus + Grafana') {
+    backendLines.push(
+      '- **Observability (Prometheus + Grafana):** Add `spring-boot-starter-actuator` and `micrometer-registry-prometheus`, expose `/actuator/prometheus` and `/actuator/health`, record custom business metrics via `MeterRegistry` (`Counter`/`Timer`), and provide `infra/prometheus/prometheus.yml` plus **Grafana** datasource & starter dashboard JSON (p95/p99 latency, 4xx/5xx error rates, JVM heap/threads, HikariCP pool).'
+    );
+  } else if (config.observability === 'Prometheus + Grafana + OpenTelemetry') {
+    backendLines.push(
+      '- **Full Observability (Prometheus + Grafana + OpenTelemetry):** Configure `spring-boot-starter-actuator`, `micrometer-registry-prometheus`, `micrometer-tracing-bridge-otel`, and OTLP export (distributed traces + correlated logs with `traceId`/`spanId` + Prometheus metrics). Provide `prometheus.yml` and **Grafana** provisioning (Prometheus + Tempo/Jaeger) ready to run locally.'
+    );
+  }
+
+  if (config.cicdPipeline !== 'Nenhum') {
+    const pipelineFile =
+      config.cicdPipeline === 'GitHub Actions'
+        ? '`.github/workflows/ci.yml`'
+        : '`.gitlab-ci.yml`';
+    backendLines.push(
+      `- **CI/CD Pipeline (${config.cicdPipeline}):** Deliver complete ${pipelineFile} with stages for: dependency caching (${config.buildTool}), build & static checks, running configured automated tests, optimized multi-stage Docker image build (JRE ${config.javaVersion} slim/distroless with non-root user), and publishing gated on \`main\`.`
+    );
+  }
+
+  if (config.includeDockerCompose) {
+    const services: string[] = ['app (Spring Boot)'];
+    if (config.database !== 'H2') services.push(config.database);
+    if (config.cacheStrategy === 'Redis (Distribuído)') services.push('Redis');
+    if (
+      config.observability === 'Prometheus + Grafana' ||
+      config.observability === 'Prometheus + Grafana + OpenTelemetry'
+    ) {
+      services.push('Prometheus', 'Grafana');
+    }
+    if (config.observability === 'Prometheus + Grafana + OpenTelemetry') {
+      services.push('Grafana Tempo / OTel Collector');
+    }
+    backendLines.push(
+      `- **Containerization (Dockerfile + Docker Compose):** Deliver an optimized multi-stage \`Dockerfile\` and complete \`docker-compose.yml\` with healthchecks, persistent volumes, and isolated network orchestrating: **${services.join(', ')}**.`
+    );
+  }
+
+  if (config.authType === 'JWT Stateless') {
+    backendLines.push(
+      '- **Security & Authentication (JWT Stateless):** Configure Spring Security 6 via `@Bean SecurityFilterChain` with `SessionCreationPolicy.STATELESS`, CSRF disabled for REST API, `BCryptPasswordEncoder`, `OncePerRequestFilter` for Bearer JWT validation, `/api/v1/auth/register` and `/api/v1/auth/login` endpoints, role-based access (`@PreAuthorize`), and explicit CORS.'
+    );
+  } else if (config.authType === 'OAuth2 / Keycloak') {
+    backendLines.push(
+      '- **Security & Authentication (OAuth2 / Keycloak Resource Server):** Configure `spring-boot-starter-oauth2-resource-server` with `oauth2ResourceServer(oauth2 -> oauth2.jwt(...))`, parameterized `issuer-uri` via environment variable, `JwtAuthenticationConverter` mapping `realm_access.roles` to `ROLE_*`, and RBAC policies on endpoints.'
+    );
+  } else {
+    backendLines.push(
+      '- **Security & Authentication (None):** Keep endpoints open for rapid prototyping, while properly configuring CORS and strictly validating all incoming inputs.'
+    );
+  }
+
+  const validEntities = config.entities.filter(
+    (e) => e.name.trim() || e.fields.trim() || e.relationships.trim()
+  );
+
+  const domainLines: string[] = [];
+  if (validEntities.length > 0) {
+    domainLines.push('### Domain Entities');
+    validEntities.forEach((entity, idx) => {
+      const name = entity.name.trim() || `Entity${idx + 1}`;
+      const fields =
+        entity.fields.trim() || 'id: UUID, name: String, createdAt: OffsetDateTime';
+      const rels = entity.relationships.trim() || 'No direct relationships';
+      domainLines.push(`- **${name}**`);
+      domainLines.push(`  - *Fields:* \`${fields}\``);
+      domainLines.push(`  - *Relationships:* ${rels}`);
+    });
+  } else {
+    domainLines.push(
+      '### Domain Entities',
+      `- Derive 3 to 5 cohesive core entities from the context of **${effectiveProjectName}**, with UUID primary keys, auditing (\`createdAt\`, \`updatedAt\`), and properly normalized relationships.`
+    );
+  }
+
+  domainLines.push('');
+  domainLines.push('### Critical Business Rules');
+  if (config.businessRules.trim()) {
+    domainLines.push(config.businessRules.trim());
+  } else {
+    domainLines.push(
+      '- Guarantee transactional consistency on writes, strict domain invariant validation, pagination (`Pageable`) on all listings, and duplicate prevention on natural keys.'
+    );
+  }
+
+  const frontendLines: string[] = [];
+  if (isApiOnly) {
+    frontendLines.push(
+      '- **Interface Scope:** **API Only** mode selected. Do not generate a frontend project. Instead, deliver a complete **OpenAPI 3 / Springdoc Swagger** spec with payload examples and an HTTP request collection (`requests.http`) testing all flows.'
+    );
+  } else {
+    frontendLines.push(
+      `- **Frontend Framework:** ${config.frontendFramework} with TypeScript in \`strict: true\` mode.`,
+      `- **Styling System:** ${
+        config.styling === 'Tailwind CSS + shadcn/ui'
+          ? 'Tailwind CSS + accessible shadcn/ui-style components (Radix primitives, `cn()` utility, semantic CSS variables).'
+          : 'CSS Modules (`*.module.css`) with Design Tokens declared in `:root` via CSS Custom Properties.'
+      }`,
+      `- **Visual Identity & Color Tokens:**`,
+      `  - Theme Polarity: **${isDarkTheme ? 'Dark Mode' : 'Light Mode'}** (ensure minimum WCAG AA contrast on text and interactive states).`,
+      `  - Main Canvas (\`--bg-canvas\`): \`${config.backgroundColor}\``,
+      `  - Surface / Cards (\`--bg-surface\`): \`${config.cardColor}\``,
+      `  - Primary / Action Color (\`--color-primary\`): \`${config.primaryColor}\``,
+      `- **Typography:** Primary font family \`${config.fontFamily}\` (with clear hierarchical scale for headings, body, labels, and tabular data using \`tabular-nums\`).`,
+      `- **Border Geometry:** \`${getBorderRadiusPx(config.borderStyle)}\` applied consistently across cards, inputs, buttons, and modals.`,
+      `- **Layout Architecture:** **${translateOption(config.layoutStyle, 'en')}** fully responsive (mobile drawer on smaller screens, Skeleton loading states, Toast feedback, and thoughtful empty states).`
+    );
+  }
+
+  const assetsLines: string[] = [
+    `- **Image Art Direction:** ${translateOption(config.imageStyle, 'en')} (*${getImageStyleEnglish(config.imageStyle)}*).`,
+    '- **Icon Library (Mandatory):** Exclusively use `lucide-react` for all UI icons, with consistent `strokeWidth={1.75}` and optical alignment.',
+    `- **Palette-Matched Inline SVGs:** For logos, brand marks, and Empty State illustrations, generate **clean, optimized, self-contained inline SVG code**, strictly using the project palette (\`${config.primaryColor}\`, \`${config.cardColor}\`, \`${config.backgroundColor}\`) with no broken external file dependencies.`,
+    '- **Sample Photography:** Whenever realistic photos are needed in cards, banners, or avatars in code, use **real, working Unsplash URLs** (`https://images.unsplash.com/photo-...` with `?auto=format&fit=crop&w=...&q=80`), never fake URLs or `placeholder.com`.',
+  ];
+
+  if (config.requiredAssets.length > 0) {
+    assetsLines.push('- **Selected Assets for Delivery:**');
+    config.requiredAssets.forEach((asset) => {
+      assetsLines.push(
+        `  - **${translateOption(asset, 'en')}** — ${describeAssetForEnglishPrompt(asset)}`
+      );
+    });
+    assetsLines.push(
+      `- **Dedicated Final Image Prompts Section (Mandatory):** At the end of your response, include a dedicated section titled \`## Ready-to-Use Image Generation Prompts (Imagen / Midjourney)\` containing, for EACH of the ${config.requiredAssets.length} assets listed above, a complete **English** prompt ready to copy and paste into **Google Imagen 3** and **Midjourney v6** (specifying composition, *${getImageStyleEnglish(config.imageStyle)}* style, harmonious palette with \`${config.primaryColor}\` and \`${config.backgroundColor}\`, lighting, \`--ar\` aspect ratio, and negative guidelines such as *no text, no watermark, clean composition*).`
+    );
+  } else {
+    assetsLines.push(
+      '- **Visual Assets:** No extra illustrative assets selected; focus on `lucide-react` iconography and clean typographic micro-interactions.'
+    );
+  }
+
+  const screensLines: string[] = [];
+  if (isApiOnly) {
+    screensLines.push(
+      '- Since **API Only** mode is active, map the flows below directly as **Use Cases and REST Endpoints** with well-defined input/output contracts:'
+    );
+  }
+  if (config.standardPages.length > 0) {
+    screensLines.push('### Main Pages / Modules');
+    config.standardPages.forEach((page) => {
+      screensLines.push(`- ${translateOption(page, 'en')}`);
+    });
+  }
+  if (config.customFlows.trim()) {
+    screensLines.push('', '### Specific Screen Flows & UX');
+    screensLines.push(config.customFlows.trim());
+  }
+  if (config.standardPages.length === 0 && !config.customFlows.trim()) {
+    screensLines.push(
+      '- Structure essential navigation screens, paginated listing with filters, create/edit forms with inline validation, and detail views.'
+    );
+  }
+
+  const deliveryLines: string[] = [];
+  if (ollamaMode === 'Camada 1: Apenas Backend') {
+    deliveryLines.push(
+      'Deliver EXCLUSIVELY the **complete Spring Boot Backend**:',
+      '1. Directory tree strictly following the chosen architecture.',
+      `2. Build file (\`${config.buildTool === 'Maven' ? 'pom.xml' : 'build.gradle.kts'}\`) and \`application.yml\`.`,
+      '3. SQL/Changelog migrations (if enabled), Entities, Repositories, DTOs, Services/UseCases, REST Controllers, and Global Exception Handling.',
+      '4. Sample `curl` requests to validate the main endpoints.'
+    );
+  } else if (ollamaMode === 'Camada 2: Design & Frontend') {
+    deliveryLines.push(
+      'Deliver EXCLUSIVELY the **Design System & Frontend Layer**:',
+      '1. Design Tokens configuration (Tailwind config / CSS variables) reflecting the exact chosen colors, font, and border radii.',
+      `2. Complete Layout Shell (\`${translateOption(config.layoutStyle, 'en')}\`) with working navigation.`,
+      '3. Reusable components, typed HTTP client to consume the Spring Boot API, and implementation of the selected screens with inline SVGs and `lucide-react` icons.'
+    );
+  } else if (ollamaMode === 'Camada 3: Assets & Prompts de Imagem') {
+    deliveryLines.push(
+      'Deliver EXCLUSIVELY the **Visual Assets & Image Prompts Layer**:',
+      '1. Production-ready inline SVG code (Minimalist logo and Empty State illustrations) in the exact project palette.',
+      '2. Curated map of real Unsplash URLs for domain cards/banners/avatars.',
+      '3. Complete English section with optimized prompts for **Google Imagen 3** and **Midjourney v6** covering all selected assets.'
+    );
+  } else {
+    switch (effectiveScope) {
+      case 'Blueprint Completo (Arquitetura + Backend + Frontend + Design + Prompts de Imagem)':
+        deliveryLines.push(
+          'Deliver the **Complete Full-Stack Blueprint** organized into clear sections:',
+          '1. **Architectural Overview & Folder Tree** (Backend + Frontend).',
+          '2. **Complete Spring Boot Backend:** build file, `application.yml`, migrations, entities, DTOs, services/use cases, controllers, security, and global error handling.',
+          isApiOnly
+            ? '3. **OpenAPI 3 Contract & HTTP Test Collection** covering all flows.'
+            : '3. **Complete Design System & Frontend:** theme tokens, layout shell, core components, requested pages/flows, typed API integration, and inline SVGs.',
+          '4. **Ready-to-Use Image Generation Prompts (Imagen / Midjourney):** dedicated English section for all selected assets.'
+        );
+        break;
+      case 'Apenas Backend Spring Boot (Estrutura, Entities, Repositories, Services, Controllers, Migrations)':
+        deliveryLines.push(
+          'Deliver **Spring Boot Backend Only** at production depth:',
+          '1. Full package structure in the selected architecture.',
+          `2. Dependencies (${config.buildTool}) and \`application.yml\`.`,
+          '3. Complete Migration scripts (when enabled).',
+          '4. Entities, Repositories, DTOs, Services/UseCases, Controllers, Security, and Exception Handler.',
+          '5. Sample unit/slice test validating the most critical business rule.'
+        );
+        break;
+      case 'Apenas Frontend & Design System (Tokens Tailwind, Layout, Componentes, SVGs)':
+        deliveryLines.push(
+          'Deliver **Frontend & Design System Only** at high fidelity:',
+          '1. Design tokens (Tailwind / CSS variables) with the specified palette, typography, and border radii.',
+          `2. Responsive layout shell (\`${translateOption(config.layoutStyle, 'en')}\`).`,
+          '3. Reusable base components, TypeScript types aligned with domain entities, and implementation of requested pages.',
+          '4. Clean inline SVGs + final English section with image prompts (Imagen / Midjourney) for selected assets.'
+        );
+        break;
+      case 'Geração em Cadeia (Dividir em 3 prompts sequenciais numerados)':
+        deliveryLines.push(
+          'CHAINED GENERATION MODE: DO NOT dump all code at once. Instead, deliver **3 numbered, self-contained sequential prompts** (ready to be executed one after another while keeping full consistency of names, types, and contracts):',
+          '- **Prompt 1/3 — Foundation & Spring Boot Backend:** architectural structure, migrations, entities, security, services, controllers, and exact JSON contracts.',
+          '- **Prompt 2/3 — Design System & Integrated Frontend:** visual tokens, layout, components, and screens wired to the JSON contracts defined in Prompt 1.',
+          '- **Prompt 3/3 — Visual Polish, Inline SVGs, Tests & Image Prompts (Imagen/Midjourney):** UX polish, SVG empty states, automated tests, and English prompts for asset generation.'
+        );
+        break;
+    }
+  }
+
+  return {
+    role: roleLines.join('\n'),
+    projectContext: projectContextLines.join('\n'),
+    backendSection: backendLines.join('\n'),
+    domainSection: domainLines.join('\n'),
+    frontendSection: frontendLines.join('\n'),
+    assetsSection: assetsLines.join('\n'),
+    screensSection: screensLines.join('\n'),
+    deliverySection: deliveryLines.join('\n'),
+  };
+}
+
 export function buildPrompt(
   config: SpringCakeConfig,
   format: PromptFormat,
-  ollamaMode?: OllamaExecutionMode
+  ollamaMode?: OllamaExecutionMode,
+  language: AppLanguage = 'pt'
 ): string {
-  const s = buildSections(config, undefined, ollamaMode);
+  const s = buildSections(config, undefined, ollamaMode, language);
   const includeBackend =
     !ollamaMode ||
     ollamaMode === 'Blueprint Completo' ||
@@ -659,6 +1170,35 @@ export function buildPrompt(
   }
 
   // Markdown format
+  if (language === 'en') {
+    const sections: string[] = [
+      `# Architectural Blueprint — ${config.projectName.trim() || 'Full-Stack Project'}`,
+      `> Generated with **SpringCake v1.1** — Structured prompt ready for execution.`,
+      `## 1. Role & General Guidelines\n${s.role}`,
+      `## 2. Project Context\n${s.projectContext}`,
+    ];
+
+    let step = 3;
+    if (includeBackend) {
+      sections.push(`## ${step++}. Backend Architecture & Stack (Spring Boot)\n${s.backendSection}`);
+    }
+
+    sections.push(`## ${step++}. Domain Model & Business Rules\n${s.domainSection}`);
+
+    if (includeFrontend) {
+      sections.push(`## ${step++}. Frontend & Design System\n${s.frontendSection}`);
+      sections.push(`## ${step++}. Screens & User Flows\n${s.screensSection}`);
+    }
+
+    if (includeAssets) {
+      sections.push(`## ${step++}. Decoration, Visual Assets & Image Prompts\n${s.assetsSection}`);
+    }
+
+    sections.push(`## ${step++}. Expected Delivery Scope\n${s.deliverySection}`);
+
+    return sections.join('\n\n');
+  }
+
   const sections: string[] = [
     `# Blueprint Arquitetural — ${config.projectName.trim() || 'Projeto Full-Stack'}`,
     `> Gerado com **SpringCake v1.0** — Prompt estruturado pronto para execução.`,

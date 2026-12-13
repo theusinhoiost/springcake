@@ -12,6 +12,7 @@ import {
   pickLightestModel,
   suggestEntitiesWithOllama,
 } from '../../services/ollamaService';
+import { translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import type { OllamaStatusState } from '../../hooks/useOllamaStatus';
 import {
@@ -32,6 +33,8 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
   const updateEntity = useSpringCakeStore((s) => s.updateEntity);
   const removeEntity = useSpringCakeStore((s) => s.removeEntity);
   const setEntities = useSpringCakeStore((s) => s.setEntities);
+  const language = useSpringCakeStore((s) => s.language);
+  const en = language === 'en';
 
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [aiThinking, setAiThinking] = useState('');
@@ -47,14 +50,18 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
 
     if (ollama.status !== 'online' || !lightModel) {
       setAiError(
-        'Ollama local offline ou sem modelos instalados. Inicie com OLLAMA_ORIGINS="*" ollama serve.'
+        en
+          ? 'Local Ollama is offline or has no models installed. Start with OLLAMA_ORIGINS="*" ollama serve.'
+          : 'Ollama local offline ou sem modelos instalados. Inicie com OLLAMA_ORIGINS="*" ollama serve.'
       );
       return;
     }
 
     if (!config.projectName.trim() && !config.projectDescription.trim()) {
       setAiError(
-        'Preencha o Nome ou a Descrição do Projeto na Camada 1 (Base & Stack) para a IA sugerir entidades coerentes.'
+        en
+          ? 'Fill in the Project Name or Description in Layer 1 (Base & Stack) so the AI can suggest coherent entities.'
+          : 'Preencha o Nome ou a Descrição do Projeto na Camada 1 (Base & Stack) para a IA sugerir entidades coerentes.'
       );
       return;
     }
@@ -76,16 +83,20 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
       });
       setEntities(suggested);
       setAiNote(
-        `${suggested.length} entidades sugeridas via ${lightModel}. Você pode editá-las livremente abaixo.`
+        en
+          ? `${suggested.length} entities suggested via ${lightModel}. You can edit them freely below.`
+          : `${suggested.length} entidades sugeridas via ${lightModel}. Você pode editá-las livremente abaixo.`
       );
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
-        setAiNote('Sugestão interrompida.');
+        setAiNote(en ? 'Suggestion aborted.' : 'Sugestão interrompida.');
       } else {
         setAiError(
           err instanceof Error
             ? err.message
-            : 'Não foi possível gerar sugestões de entidades.'
+            : en
+              ? 'Could not generate entity suggestions.'
+              : 'Não foi possível gerar sugestões de entidades.'
         );
       }
     } finally {
@@ -101,8 +112,12 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Entidades do Domínio"
-        description="Modele entidades, atributos tipados e relacionamentos JPA/Mongo."
+        title={en ? 'Domain Entities' : 'Entidades do Domínio'}
+        description={
+          en
+            ? 'Model entities, typed attributes, and JPA/Mongo relationships.'
+            : 'Modele entidades, atributos tipados e relacionamentos JPA/Mongo.'
+        }
         action={
           isSuggesting ? (
             <button
@@ -111,7 +126,7 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
               className="flex items-center gap-1.5 rounded-md border border-rose-500/50 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
             >
               <Square className="h-3 w-3 fill-current" />
-              Parar
+              {en ? 'Stop' : 'Parar'}
             </button>
           ) : (
             <button
@@ -119,13 +134,17 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
               onClick={() => void handleSuggestEntities()}
               title={
                 lightModel
-                  ? `Usará o modelo leve detectado: ${lightModel}`
-                  : 'Requer Ollama local rodando com OLLAMA_ORIGINS="*"'
+                  ? en
+                    ? `Will use detected lightweight model: ${lightModel}`
+                    : `Usará o modelo leve detectado: ${lightModel}`
+                  : en
+                    ? 'Requires local Ollama running with OLLAMA_ORIGINS="*"'
+                    : 'Requer Ollama local rodando com OLLAMA_ORIGINS="*"'
               }
               className="flex items-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 transition-all hover:border-indigo-500 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:border-indigo-400 dark:hover:bg-indigo-500/25"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#6366F1]" />
-              Sugerir Entidades com IA
+              {en ? 'Suggest Entities with AI' : 'Sugerir Entidades com IA'}
             </button>
           )
         }
@@ -135,16 +154,16 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
             <div className="flex items-center gap-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6366F1]" />
               <span>
-                Consultando modelo local{' '}
+                {en ? 'Querying local model ' : 'Consultando modelo local '}
                 <code className="font-mono font-semibold">{lightModel}</code>{' '}
-                com base na Camada 1...
+                {en ? 'based on Layer 1...' : 'com base na Camada 1...'}
               </span>
             </div>
             {aiThinking && (
               <div className="max-h-32 overflow-y-auto rounded border border-indigo-500/25 bg-white/80 p-2 dark:bg-[#09090B]/70">
                 <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
                   <Brain className="h-3 w-3 animate-pulse" />
-                  Pensando nas entidades...
+                  {en ? 'Thinking about entities...' : 'Pensando nas entidades...'}
                 </div>
                 <pre className="whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {aiThinking}
@@ -176,13 +195,13 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
             >
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                  Entidade #{index + 1}
+                  {en ? `Entity #${index + 1}` : `Entidade #${index + 1}`}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeEntity(entity.id)}
                   className="rounded p-1 text-zinc-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
-                  title="Remover entidade"
+                  title={en ? 'Remove entity' : 'Remover entidade'}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -190,38 +209,50 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
-                  <FieldLabel label="Nome da Entidade" />
+                  <FieldLabel label={en ? 'Entity Name' : 'Nome da Entidade'} />
                   <input
                     type="text"
                     value={entity.name}
                     onChange={(e) =>
                       updateEntity(entity.id, 'name', e.target.value)
                     }
-                    placeholder="Ex.: Produto, Pedido, Cliente"
+                    placeholder={
+                      en
+                        ? 'e.g. Product, Order, Customer'
+                        : 'Ex.: Produto, Pedido, Cliente'
+                    }
                     className={inputClassName}
                   />
                 </div>
                 <div>
-                  <FieldLabel label="Relacionamentos" />
+                  <FieldLabel label={en ? 'Relationships' : 'Relacionamentos'} />
                   <input
                     type="text"
                     value={entity.relationships}
                     onChange={(e) =>
                       updateEntity(entity.id, 'relationships', e.target.value)
                     }
-                    placeholder="Ex.: 1:N com Pedido, N:1 com Categoria"
+                    placeholder={
+                      en
+                        ? 'e.g. 1:N with Order, N:1 with Category'
+                        : 'Ex.: 1:N com Pedido, N:1 com Categoria'
+                    }
                     className={inputClassName}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <FieldLabel label="Campos (Nome: Tipo)" />
+                  <FieldLabel label={en ? 'Fields (Name: Type)' : 'Campos (Nome: Tipo)'} />
                   <input
                     type="text"
                     value={entity.fields}
                     onChange={(e) =>
                       updateEntity(entity.id, 'fields', e.target.value)
                     }
-                    placeholder="Ex.: id: UUID, nome: String, preco: BigDecimal, ativo: Boolean"
+                    placeholder={
+                      en
+                        ? 'e.g. id: UUID, name: String, price: BigDecimal, active: Boolean'
+                        : 'Ex.: id: UUID, nome: String, preco: BigDecimal, ativo: Boolean'
+                    }
                     className={`${inputClassName} font-mono text-[11px]`}
                   />
                 </div>
@@ -236,37 +267,54 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
           className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-zinc-300 bg-zinc-50/60 py-2 text-xs font-medium text-zinc-600 transition-colors hover:border-indigo-500/60 hover:bg-indigo-50 hover:text-indigo-700 dark:border-[#27272A] dark:bg-[#09090B]/40 dark:text-zinc-400 dark:hover:bg-indigo-500/5 dark:hover:text-indigo-200"
         >
           <Plus className="h-3.5 w-3.5" />
-          Adicionar Entidade
+          {en ? 'Add Entity' : 'Adicionar Entidade'}
         </button>
       </SectionCard>
 
       <SectionCard
-        title="Regras de Negócio & Segurança"
-        description="Invariantes críticas, controle de concorrência e estratégia de autenticação."
+        title={
+          en ? 'Business Rules & Security' : 'Regras de Negócio & Segurança'
+        }
+        description={
+          en
+            ? 'Critical invariants, concurrency control, and authentication strategy.'
+            : 'Invariantes críticas, controle de concorrência e estratégia de autenticação.'
+        }
       >
         <div>
           <FieldLabel
             htmlFor="business-rules"
-            label="Regras de Negócio Críticas"
-            hint="Restrições, cálculos, bloqueios e transações"
+            label={
+              en ? 'Critical Business Rules' : 'Regras de Negócio Críticas'
+            }
+            hint={
+              en
+                ? 'Constraints, calculations, locks, and transactions'
+                : 'Restrições, cálculos, bloqueios e transações'
+            }
           />
           <textarea
             id="business-rules"
             rows={4}
             value={config.businessRules}
             onChange={(e) => updateConfig('businessRules', e.target.value)}
-            placeholder="Ex.: Impedir venda sem estoque disponível usando lock otimista (@Version); apenas perfil ADMIN pode aprovar reembolsos..."
+            placeholder={
+              en
+                ? 'e.g. Prevent checkout without available stock using optimistic locking (@Version); only ADMIN role can approve refunds...'
+                : 'Ex.: Impedir venda sem estoque disponível usando lock otimista (@Version); apenas perfil ADMIN pode aprovar reembolsos...'
+            }
             className={`${inputClassName} resize-none leading-relaxed`}
           />
         </div>
 
         <div>
-          <FieldLabel label="Autenticação" />
+          <FieldLabel label={en ? 'Authentication' : 'Autenticação'} />
           <SegmentedControl
             options={['Nenhuma', 'JWT Stateless', 'OAuth2 / Keycloak'] as const}
             value={config.authType}
             onChange={(v) => updateConfig('authType', v)}
             columns={3}
+            getOptionLabel={(v) => translateOption(v, language)}
           />
         </div>
       </SectionCard>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { TESTING_STRATEGIES } from '../../constants/presets';
+import { translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import {
   CheckboxCard,
@@ -20,6 +21,9 @@ export function Layer1BaseStack() {
   const toggleTestingStrategy = useSpringCakeStore(
     (s) => s.toggleTestingStrategy
   );
+  const language = useSpringCakeStore((s) => s.language);
+  const en = language === 'en';
+  const optLabel = (v: string) => translateOption(v, language);
 
   const [customJavaOpen, setCustomJavaOpen] = useState(
     () => !JAVA_PRESETS.includes(config.javaVersion as (typeof JAVA_PRESETS)[number])
@@ -45,21 +49,25 @@ export function Layer1BaseStack() {
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Identidade do Projeto"
-        description="Defina o contexto principal que orientará o domínio e a nomenclatura dos pacotes."
+        title={en ? 'Project Identity' : 'Identidade do Projeto'}
+        description={
+          en
+            ? 'Define the core context that guides domain modeling and package naming.'
+            : 'Defina o contexto principal que orientará o domínio e a nomenclatura dos pacotes.'
+        }
       >
         <div>
           <FieldLabel
             htmlFor="project-name"
-            label="Nome do Projeto"
-            hint="Ex.: VelvetCart, PulseCRM"
+            label={en ? 'Project Name' : 'Nome do Projeto'}
+            hint={en ? 'e.g. VelvetCart, PulseCRM' : 'Ex.: VelvetCart, PulseCRM'}
           />
           <input
             id="project-name"
             type="text"
             value={config.projectName}
             onChange={(e) => updateConfig('projectName', e.target.value)}
-            placeholder="Ex.: FinFlow Ledger"
+            placeholder={en ? 'e.g. FinFlow Ledger' : 'Ex.: FinFlow Ledger'}
             className={inputClassName}
           />
         </div>
@@ -67,15 +75,23 @@ export function Layer1BaseStack() {
         <div>
           <FieldLabel
             htmlFor="project-desc"
-            label="Descrição Curta"
-            hint="Objetivo, público-alvo e proposta de valor"
+            label={en ? 'Short Description' : 'Descrição Curta'}
+            hint={
+              en
+                ? 'Goal, target audience, and value proposition'
+                : 'Objetivo, público-alvo e proposta de valor'
+            }
           />
           <textarea
             id="project-desc"
             rows={3}
             value={config.projectDescription}
             onChange={(e) => updateConfig('projectDescription', e.target.value)}
-            placeholder="Descreva o problema que o sistema resolve, principais usuários e fluxos centrais..."
+            placeholder={
+              en
+                ? 'Describe the problem the system solves, main users, and core flows...'
+                : 'Descreva o problema que o sistema resolve, principais usuários e fluxos centrais...'
+            }
             className={`${inputClassName} resize-none leading-relaxed`}
           />
         </div>
@@ -83,12 +99,16 @@ export function Layer1BaseStack() {
 
       <SectionCard
         title="Backend Spring Boot"
-        description="Versões, ferramenta de build, persistência, migrations e cache."
+        description={
+          en
+            ? 'Versions, build tool, persistence, migrations, and caching.'
+            : 'Versões, ferramenta de build, persistência, migrations e cache.'
+        }
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Versão Java + Outra */}
           <div>
-            <FieldLabel label="Versão Java" />
+            <FieldLabel label={en ? 'Java Version' : 'Versão Java'} />
             <div className="grid grid-cols-3 gap-1.5">
               {JAVA_PRESETS.map((preset) => {
                 const active = !isJavaCustom && config.javaVersion === preset;
@@ -119,7 +139,7 @@ export function Layer1BaseStack() {
                     : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
                 }`}
               >
-                Outra
+                {en ? 'Other' : 'Outra'}
               </button>
             </div>
             {isJavaCustom && (
@@ -128,12 +148,14 @@ export function Layer1BaseStack() {
                   type="text"
                   value={config.javaVersion}
                   onChange={(e) => updateConfig('javaVersion', e.target.value)}
-                  placeholder="Ex.: 23, 24, 25, 11..."
+                  placeholder={en ? 'e.g. 23, 24, 25, 11...' : 'Ex.: 23, 24, 25, 11...'}
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
                 <p className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
-                  Versão customizada por sua conta e risco.
+                  {en
+                    ? 'Custom version at your own risk.'
+                    : 'Versão customizada por sua conta e risco.'}
                 </p>
               </div>
             )}
@@ -173,7 +195,7 @@ export function Layer1BaseStack() {
                     : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#09090B]/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
                 }`}
               >
-                Outra
+                {en ? 'Other' : 'Outra'}
               </button>
             </div>
             {isBootCustom && (
@@ -184,12 +206,18 @@ export function Layer1BaseStack() {
                   onChange={(e) =>
                     updateConfig('springBootVersion', e.target.value)
                   }
-                  placeholder="Ex.: 3.5.0, 4.0.0-M1, 2.7.18..."
+                  placeholder={
+                    en
+                      ? 'e.g. 3.5.0, 4.0.0-M1, 2.7.18...'
+                      : 'Ex.: 3.5.0, 4.0.0-M1, 2.7.18...'
+                  }
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
                 <p className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
-                  Versão customizada por sua conta e risco.
+                  {en
+                    ? 'Custom version at your own risk.'
+                    : 'Versão customizada por sua conta e risco.'}
                 </p>
               </div>
             )}
@@ -210,8 +238,12 @@ export function Layer1BaseStack() {
           <div>
             <FieldLabel
               htmlFor="build-tool-version"
-              label={`Versão do ${config.buildTool} (Opcional)`}
-              hint="Por conta e risco"
+              label={
+                en
+                  ? `${config.buildTool} Version (Optional)`
+                  : `Versão do ${config.buildTool} (Opcional)`
+              }
+              hint={en ? 'At your own risk' : 'Por conta e risco'}
             />
             <input
               id="build-tool-version"
@@ -220,8 +252,12 @@ export function Layer1BaseStack() {
               onChange={(e) => updateConfig('buildToolVersion', e.target.value)}
               placeholder={
                 config.buildTool === 'Maven'
-                  ? 'Padrão (wrapper) ou ex.: 3.9.9, 4.0.0-rc'
-                  : 'Padrão (wrapper) ou ex.: 8.12, 9.0'
+                  ? en
+                    ? 'Default (wrapper) or e.g. 3.9.9, 4.0.0-rc'
+                    : 'Padrão (wrapper) ou ex.: 3.9.9, 4.0.0-rc'
+                  : en
+                    ? 'Default (wrapper) or e.g. 8.12, 9.0'
+                    : 'Padrão (wrapper) ou ex.: 8.12, 9.0'
               }
               className={`${inputClassName} font-mono text-[11px]`}
             />
@@ -230,7 +266,7 @@ export function Layer1BaseStack() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <FieldLabel label="Banco de Dados" />
+            <FieldLabel label={en ? 'Database' : 'Banco de Dados'} />
             <SegmentedControl
               options={['PostgreSQL', 'MySQL', 'MongoDB', 'H2'] as const}
               value={config.database}
@@ -245,14 +281,19 @@ export function Layer1BaseStack() {
               value={config.migrations}
               onChange={(v) => updateConfig('migrations', v)}
               columns={3}
+              getOptionLabel={optLabel}
             />
           </div>
         </div>
 
         <div>
           <FieldLabel
-            label="Sistema de Cache"
-            hint="Aplica @EnableCaching, TTLs e invalidação"
+            label={en ? 'Cache System' : 'Sistema de Cache'}
+            hint={
+              en
+                ? 'Applies @EnableCaching, TTLs, and invalidation'
+                : 'Aplica @EnableCaching, TTLs e invalidação'
+            }
           />
           <SegmentedControl
             options={[
@@ -263,16 +304,25 @@ export function Layer1BaseStack() {
             value={config.cacheStrategy}
             onChange={(v) => updateConfig('cacheStrategy', v)}
             columns={3}
+            getOptionLabel={optLabel}
           />
         </div>
       </SectionCard>
 
       <SectionCard
-        title="Arquitetura, ACID, Erros & Swagger"
-        description="Cada decisão gera regras arquiteturais explícitas no prompt."
+        title={
+          en
+            ? 'Architecture, ACID, Errors & Swagger'
+            : 'Arquitetura, ACID, Erros & Swagger'
+        }
+        description={
+          en
+            ? 'Each choice generates explicit architectural rules in the prompt.'
+            : 'Cada decisão gera regras arquiteturais explícitas no prompt.'
+        }
       >
         <div>
-          <FieldLabel label="Arquitetura Backend" />
+          <FieldLabel label={en ? 'Backend Architecture' : 'Arquitetura Backend'} />
           <SegmentedControl
             options={[
               'Camadas Tradicionais',
@@ -282,13 +332,18 @@ export function Layer1BaseStack() {
             value={config.architecture}
             onChange={(v) => updateConfig('architecture', v)}
             columns={3}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <div>
           <FieldLabel
-            label="Tratamento Global de Erros"
-            hint="Padronização de respostas HTTP 4xx/5xx"
+            label={en ? 'Global Error Handling' : 'Tratamento Global de Erros'}
+            hint={
+              en
+                ? 'Standardized HTTP 4xx/5xx responses'
+                : 'Padronização de respostas HTTP 4xx/5xx'
+            }
           />
           <SegmentedControl
             options={[
@@ -299,13 +354,22 @@ export function Layer1BaseStack() {
             value={config.errorHandlingStrategy}
             onChange={(v) => updateConfig('errorHandlingStrategy', v)}
             columns={3}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <div>
           <FieldLabel
-            label="Nível de Isolamento Transacional (ACID)"
-            hint="Define Isolation.* em operações críticas"
+            label={
+              en
+                ? 'Transactional Isolation Level (ACID)'
+                : 'Nível de Isolamento Transacional (ACID)'
+            }
+            hint={
+              en
+                ? 'Sets Isolation.* on critical operations'
+                : 'Define Isolation.* em operações críticas'
+            }
           />
           <SegmentedControl
             options={[
@@ -317,31 +381,60 @@ export function Layer1BaseStack() {
             value={config.isolationLevel}
             onChange={(v) => updateConfig('isolationLevel', v)}
             columns={2}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <div className="space-y-2 pt-1">
           <ToggleSwitch
-            label="Garantias ACID Estritas & Lock Otimista (@Version)"
-            description="Exige @Transactional(readOnly = true) em leituras, rollbackFor = Exception.class e controle de concorrência."
+            label={
+              en
+                ? 'Strict ACID Guarantees & Optimistic Locking (@Version)'
+                : 'Garantias ACID Estritas & Lock Otimista (@Version)'
+            }
+            description={
+              en
+                ? 'Enforces @Transactional(readOnly = true) on reads, rollbackFor = Exception.class, and concurrency control.'
+                : 'Exige @Transactional(readOnly = true) em leituras, rollbackFor = Exception.class e controle de concorrência.'
+            }
             checked={config.acidStrictMode}
             onChange={(v) => updateConfig('acidStrictMode', v)}
           />
           <ToggleSwitch
-            label="Documentação OpenAPI 3 / Swagger UI"
-            description="Adiciona Springdoc OpenAPI, /swagger-ui.html, anotações @Operation/@Tag e esquema Bearer JWT."
+            label={
+              en
+                ? 'OpenAPI 3 / Swagger UI Documentation'
+                : 'Documentação OpenAPI 3 / Swagger UI'
+            }
+            description={
+              en
+                ? 'Adds Springdoc OpenAPI, /swagger-ui.html, @Operation/@Tag annotations, and Bearer JWT scheme.'
+                : 'Adiciona Springdoc OpenAPI, /swagger-ui.html, anotações @Operation/@Tag e esquema Bearer JWT.'
+            }
             checked={config.useSwagger}
             onChange={(v) => updateConfig('useSwagger', v)}
           />
           <ToggleSwitch
-            label="Usar Java Records nos DTOs"
-            description="Exige public record imutável com Jakarta Bean Validation (@Valid) nos Controllers."
+            label={
+              en
+                ? 'Use Java Records for DTOs'
+                : 'Usar Java Records nos DTOs'
+            }
+            description={
+              en
+                ? 'Enforces immutable public records with Jakarta Bean Validation (@Valid) in Controllers.'
+                : 'Exige public record imutável com Jakarta Bean Validation (@Valid) nos Controllers.'
+            }
             checked={config.useJavaRecords}
             onChange={(v) => updateConfig('useJavaRecords', v)}
           />
           <ToggleSwitch
-            label="Usar Lombok"
-            description="Injeção via @RequiredArgsConstructor e proteção contra @Data em entidades JPA."
+            label={en ? 'Use Lombok' : 'Usar Lombok'}
+            description={
+              en
+                ? 'Injection via @RequiredArgsConstructor and protection against @Data on JPA entities.'
+                : 'Injeção via @RequiredArgsConstructor e proteção contra @Data em entidades JPA.'
+            }
             checked={config.useLombok}
             onChange={(v) => updateConfig('useLombok', v)}
           />
@@ -349,19 +442,31 @@ export function Layer1BaseStack() {
       </SectionCard>
 
       <SectionCard
-        title="Testes, Observabilidade & CI/CD"
-        description="Configure cobertura de testes, stack Prometheus/Grafana e automação de deploy."
+        title={
+          en
+            ? 'Testing, Observability & CI/CD'
+            : 'Testes, Observabilidade & CI/CD'
+        }
+        description={
+          en
+            ? 'Configure test coverage, Prometheus/Grafana stack, and deploy automation.'
+            : 'Configure cobertura de testes, stack Prometheus/Grafana e automação de deploy.'
+        }
       >
         <div>
           <FieldLabel
-            label="Testes Automatizados"
-            hint="Selecione um ou mais níveis de teste"
+            label={en ? 'Automated Testing' : 'Testes Automatizados'}
+            hint={
+              en
+                ? 'Select one or more testing levels'
+                : 'Selecione um ou mais níveis de teste'
+            }
           />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {TESTING_STRATEGIES.map((strategy) => (
               <CheckboxCard
                 key={strategy}
-                label={strategy}
+                label={optLabel(strategy)}
                 checked={config.testingStrategies.includes(strategy)}
                 onToggle={() => toggleTestingStrategy(strategy)}
               />
@@ -371,7 +476,9 @@ export function Layer1BaseStack() {
 
         <div>
           <FieldLabel
-            label="Observabilidade & Métricas"
+            label={
+              en ? 'Observability & Metrics' : 'Observabilidade & Métricas'
+            }
             hint="Actuator, Micrometer, Prometheus, Grafana & OTel"
           />
           <SegmentedControl
@@ -384,22 +491,32 @@ export function Layer1BaseStack() {
             value={config.observability}
             onChange={(v) => updateConfig('observability', v)}
             columns={2}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <div>
-          <FieldLabel label="Pipeline de CI/CD" />
+          <FieldLabel label={en ? 'CI/CD Pipeline' : 'Pipeline de CI/CD'} />
           <SegmentedControl
             options={['Nenhum', 'GitHub Actions', 'GitLab CI'] as const}
             value={config.cicdPipeline}
             onChange={(v) => updateConfig('cicdPipeline', v)}
             columns={3}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <ToggleSwitch
-          label="Gerar Dockerfile Multi-Stage + Docker Compose"
-          description="Orquestra automaticamente App + Banco + Redis + Prometheus/Grafana conforme selecionados."
+          label={
+            en
+              ? 'Generate Multi-Stage Dockerfile + Docker Compose'
+              : 'Gerar Dockerfile Multi-Stage + Docker Compose'
+          }
+          description={
+            en
+              ? 'Automatically orchestrates App + Database + Redis + Prometheus/Grafana as selected.'
+              : 'Orquestra automaticamente App + Banco + Redis + Prometheus/Grafana conforme selecionados.'
+          }
           checked={config.includeDockerCompose}
           onChange={(v) => updateConfig('includeDockerCompose', v)}
         />
@@ -407,7 +524,11 @@ export function Layer1BaseStack() {
 
       <SectionCard
         title="Frontend"
-        description="Escolha o framework web e a abordagem de estilização."
+        description={
+          en
+            ? 'Choose the web framework and styling approach.'
+            : 'Escolha o framework web e a abordagem de estilização.'
+        }
       >
         <div>
           <FieldLabel label="Framework" />
@@ -421,13 +542,20 @@ export function Layer1BaseStack() {
             value={config.frontendFramework}
             onChange={(v) => updateConfig('frontendFramework', v)}
             columns={2}
+            getOptionLabel={optLabel}
           />
         </div>
 
         <div className={isApiOnly ? 'pointer-events-none opacity-45' : ''}>
           <FieldLabel
-            label="Estilização"
-            hint={isApiOnly ? 'Desabilitado em modo Apenas API' : undefined}
+            label={en ? 'Styling' : 'Estilização'}
+            hint={
+              isApiOnly
+                ? en
+                  ? 'Disabled in API Only mode'
+                  : 'Desabilitado em modo Apenas API'
+                : undefined
+            }
           />
           <SegmentedControl
             options={['Tailwind CSS + shadcn/ui', 'CSS Modules'] as const}

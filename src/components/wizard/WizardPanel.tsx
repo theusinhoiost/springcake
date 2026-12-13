@@ -8,6 +8,7 @@ import {
   LayoutTemplate,
   Palette,
 } from 'lucide-react';
+import { getWizardLayersMeta } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import type { OllamaStatusState } from '../../hooks/useOllamaStatus';
 import type { WizardLayerId } from '../../types/springcake';
@@ -22,76 +23,37 @@ interface WizardPanelProps {
   ollama: OllamaStatusState;
 }
 
-const LAYERS: {
-  id: WizardLayerId;
-  shortLabel: string;
-  fullTitle: string;
-  subtitle: string;
-  icon: typeof Layers;
-}[] = [
-  {
-    id: 0,
-    shortLabel: '1. Base',
-    fullTitle: 'Base & Stack',
-    subtitle: 'Backend Spring Boot, padrões arquiteturais e Frontend',
-    icon: Layers,
-  },
-  {
-    id: 1,
-    shortLabel: '2. Recheio',
-    fullTitle: 'Domínio & Entidades',
-    subtitle: 'Entidades, relacionamentos, regras críticas e autenticação',
-    icon: Database,
-  },
-  {
-    id: 2,
-    shortLabel: '3. Cobertura',
-    fullTitle: 'Design System',
-    subtitle: 'Presets de tema, paleta, tipografia, bordas e layout',
-    icon: Palette,
-  },
-  {
-    id: 3,
-    shortLabel: '4. Decoração',
-    fullTitle: 'Imagens & Assets',
-    subtitle: 'Direção de arte, SVGs inline, Unsplash e prompts Imagen/Midjourney',
-    icon: Image,
-  },
-  {
-    id: 4,
-    shortLabel: '5. Fatias',
-    fullTitle: 'Telas & Fluxos',
-    subtitle: 'Páginas padrão e jornadas customizadas de interface',
-    icon: LayoutTemplate,
-  },
-  {
-    id: 5,
-    shortLabel: '6. Escopo',
-    fullTitle: 'Escopo Final',
-    subtitle: 'Formato de entrega da IA (Blueprint completo ou em camadas)',
-    icon: Flag,
-  },
-];
+const LAYER_ICONS: Record<WizardLayerId, typeof Layers> = {
+  0: Layers,
+  1: Database,
+  2: Palette,
+  3: Image,
+  4: LayoutTemplate,
+  5: Flag,
+};
 
 export function WizardPanel({ ollama }: WizardPanelProps) {
   const activeLayer = useSpringCakeStore((s) => s.activeLayer);
   const setActiveLayer = useSpringCakeStore((s) => s.setActiveLayer);
   const nextLayer = useSpringCakeStore((s) => s.nextLayer);
   const prevLayer = useSpringCakeStore((s) => s.prevLayer);
+  const language = useSpringCakeStore((s) => s.language);
+  const en = language === 'en';
 
-  const current = LAYERS[activeLayer];
-  const CurrentIcon = current.icon;
+  const layers = getWizardLayersMeta(language);
+  const current = layers[activeLayer];
+  const CurrentIcon = LAYER_ICONS[current.id];
 
   return (
     <div className="flex h-full min-h-0 flex-col border-b border-zinc-200 bg-zinc-50/70 transition-colors dark:border-[#27272A] dark:bg-[#09090B] lg:border-b-0 lg:border-r">
       {/* 6 Layer Navigation Tabs */}
       <nav
-        aria-label="Camadas do Wizard"
+        aria-label={en ? 'Wizard Layers' : 'Camadas do Wizard'}
         className="shrink-0 border-b border-zinc-200 bg-white px-3 py-2.5 dark:border-[#27272A] dark:bg-[#09090B]"
       >
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-          {LAYERS.map((layer) => {
-            const Icon = layer.icon;
+          {layers.map((layer) => {
+            const Icon = LAYER_ICONS[layer.id];
             const isActive = activeLayer === layer.id;
             return (
               <button
@@ -126,7 +88,7 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              Camada {activeLayer + 1}: {current.fullTitle}
+              {en ? 'Layer' : 'Camada'} {activeLayer + 1}: {current.fullTitle}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {current.subtitle}
@@ -151,15 +113,17 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
           className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Anterior
+          {en ? 'Previous' : 'Anterior'}
         </button>
 
         <div className="flex items-center gap-1.5">
-          {LAYERS.map((layer) => (
+          {layers.map((layer) => (
             <button
               key={layer.id}
               type="button"
-              aria-label={`Ir para ${layer.fullTitle}`}
+              aria-label={
+                en ? `Go to ${layer.fullTitle}` : `Ir para ${layer.fullTitle}`
+              }
               onClick={() => setActiveLayer(layer.id)}
               className={`h-1.5 rounded-full transition-all ${
                 activeLayer === layer.id
@@ -176,7 +140,7 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
           disabled={activeLayer === 5}
           className="flex items-center gap-1.5 rounded-md bg-[#6366F1] px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Próximo
+          {en ? 'Next' : 'Próximo'}
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
