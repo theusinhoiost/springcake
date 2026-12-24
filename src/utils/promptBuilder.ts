@@ -1,6 +1,8 @@
 import type { AppLanguage } from '../store/useSpringCakeStore';
 import { translateOption } from '../i18n/translations';
 import { assetRuleLines, resolveAssetRules } from './assetRules';
+import { resolveCoordinates } from './initializr';
+import { extraContainers, projectDocLines, projectSetupLines } from './projectRules';
 import { derivePromptFacts, type PromptFacts } from './promptFacts';
 import type {
   AssetOption,
@@ -103,15 +105,6 @@ function getArchitectureRules(
   }
 }
 
-function slugifyPackage(projectName: string): string {
-  const normalized = projectName
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  return normalized ? `com.app.${normalized}` : 'com.app.springcake';
-}
-
 function getImageStyleEnglish(style: SpringCakeConfig['imageStyle']): string {
   switch (style) {
     case 'Ilustrações 3D Minimalistas':
@@ -165,7 +158,7 @@ function buildSections(
   const effectiveDescription =
     config.projectDescription.trim() ||
     'Aplicação web Full-Stack moderna com backend RESTful resiliente em Spring Boot e interface responsiva orientada a produtividade.';
-  const basePackage = slugifyPackage(effectiveProjectName);
+  const basePackage = resolveCoordinates(config).packageName;
   const { isApiOnly, isMongo, java: effectiveJava, boot: effectiveBoot } = facts;
   const isDarkTheme = isDarkHex(config.backgroundColor);
   const assetRules = resolveAssetRules(config);
@@ -286,6 +279,8 @@ function buildSections(
       '- **Migrations (Nenhuma):** Configure perfil `dev` com criação automática controlada de schema e documente índices/constraints diretamente nas entidades.'
     );
   }
+
+  backendLines.push(...projectSetupLines(config, 'pt'));
 
   backendLines.push(...getArchitectureRules(config.architecture, basePackage).map((r) => `- ${r}`));
 
@@ -458,6 +453,7 @@ function buildSections(
     if (config.observability === 'Prometheus + Grafana + OpenTelemetry') {
       services.push('Grafana Tempo / OTel Collector');
     }
+    services.push(...extraContainers(config));
     backendLines.push(
       `- **Containerização (Dockerfile + Docker Compose):** Entregue \`Dockerfile\` multi-stage otimizado e \`docker-compose.yml\` completo com healthchecks, volumes persistentes e rede isolada orquestrando: **${services.join(', ')}**.`
     );
@@ -668,6 +664,10 @@ function buildSections(
     }
   }
 
+  if (ollamaMode !== 'Camada 3: Assets & Prompts de Imagem') {
+    deliveryLines.push(...projectDocLines(config, 'pt'));
+  }
+
   return {
     role: roleLines.join('\n'),
     projectContext: projectContextLines.join('\n'),
@@ -690,7 +690,7 @@ function buildSectionsEn(
   const effectiveDescription =
     config.projectDescription.trim() ||
     'Modern Full-Stack web application with a resilient RESTful Spring Boot backend and a responsive productivity-oriented UI.';
-  const basePackage = slugifyPackage(effectiveProjectName);
+  const basePackage = resolveCoordinates(config).packageName;
   const { isApiOnly, isMongo, java: effectiveJava, boot: effectiveBoot } = facts;
   const isDarkTheme = isDarkHex(config.backgroundColor);
   const assetRules = resolveAssetRules(config);
@@ -808,6 +808,8 @@ function buildSectionsEn(
       '- **Migrations (None):** Configure a `dev` profile with controlled automatic schema creation and document indexes/constraints directly on entities.'
     );
   }
+
+  backendLines.push(...projectSetupLines(config, 'en'));
 
   backendLines.push(
     ...getArchitectureRules(config.architecture, basePackage, 'en').map(
@@ -978,6 +980,7 @@ function buildSectionsEn(
     if (config.observability === 'Prometheus + Grafana + OpenTelemetry') {
       services.push('Grafana Tempo / OTel Collector');
     }
+    services.push(...extraContainers(config));
     backendLines.push(
       `- **Containerization (Dockerfile + Docker Compose):** Deliver an optimized multi-stage \`Dockerfile\` and complete \`docker-compose.yml\` with healthchecks, persistent volumes, and isolated network orchestrating: **${services.join(', ')}**.`
     );
@@ -1183,6 +1186,10 @@ function buildSectionsEn(
         );
         break;
     }
+  }
+
+  if (ollamaMode !== 'Camada 3: Assets & Prompts de Imagem') {
+    deliveryLines.push(...projectDocLines(config, 'en'));
   }
 
   return {

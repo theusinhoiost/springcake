@@ -3,6 +3,8 @@ import { AlertTriangle } from 'lucide-react';
 import { TESTING_STRATEGIES } from '../../constants/presets';
 import { translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
+import { resolveCoordinates } from '../../utils/initializr';
+import { DependencyPicker } from './DependencyPicker';
 import {
   CheckboxCard,
   FieldLabel,
@@ -43,6 +45,12 @@ export function Layer1BaseStack() {
     !BOOT_PRESETS.includes(
       config.springBootVersion as (typeof BOOT_PRESETS)[number]
     );
+
+  const derived = resolveCoordinates({
+    ...config,
+    artifactId: '',
+    packageName: '',
+  });
 
   const isApiOnly = config.frontendFramework === 'Nenhum (Apenas API)';
 
@@ -94,6 +102,44 @@ export function Layer1BaseStack() {
             }
             className={`${inputClassName} resize-none leading-relaxed`}
           />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {(
+            [
+              ['groupId', 'Group', 'com.app'],
+              ['artifactId', 'Artifact', derived.artifactId],
+              ['packageName', en ? 'Package' : 'Pacote', derived.packageName],
+            ] as const
+          ).map(([key, label, placeholder]) => (
+            <div key={key}>
+              <FieldLabel
+                htmlFor={key}
+                label={label}
+                hint={
+                  config[key].trim() ? undefined : en ? 'Automatic' : 'Automático'
+                }
+              />
+              <input
+                id={key}
+                type="text"
+                spellCheck={false}
+                value={config[key]}
+                onChange={(e) => updateConfig(key, e.target.value)}
+                placeholder={placeholder}
+                className={`${inputClassName} font-mono text-[11px]`}
+              />
+            </div>
+          ))}
+          <div>
+            <FieldLabel label={en ? 'Packaging' : 'Empacotamento'} />
+            <SegmentedControl
+              options={['Jar', 'War'] as const}
+              value={config.packaging}
+              onChange={(v) => updateConfig('packaging', v)}
+              columns={2}
+            />
+          </div>
         </div>
       </SectionCard>
 
@@ -525,6 +571,8 @@ export function Layer1BaseStack() {
           onChange={(v) => updateConfig('includeDockerCompose', v)}
         />
       </SectionCard>
+
+      <DependencyPicker />
 
       <SectionCard
         title="Frontend"

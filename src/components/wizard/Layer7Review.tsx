@@ -8,6 +8,7 @@ import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import type { WizardLayerId } from '../../types/springcake';
 import { reviewConfig } from '../../utils/reviewConfig';
 import { SectionCard } from '../ui/FormControls';
+import { StarterDownload } from '../ui/StarterDownload';
 
 export function Layer7Review() {
   const config = useSpringCakeStore((s) => s.config);
@@ -29,6 +30,7 @@ export function Layer7Review() {
         config.projectName.trim() || (en ? 'Unnamed project' : 'Projeto sem nome'),
         `Java ${config.javaVersion} · Spring Boot ${config.springBootVersion} · ${config.buildTool} · ${config.database}`,
         `${t(config.architecture)} · ${t(config.frontendFramework)}`,
+        `${en ? 'Extra dependencies' : 'Dependências extras'}: ${config.extraDependencies.join(', ') || none}`,
       ],
     },
     {
@@ -55,7 +57,9 @@ export function Layer7Review() {
     { layer: 4, lines: [config.standardPages.map(t).join(', ') || none] },
     {
       layer: 5,
-      lines: [getDeliveryScopeText(config.deliveryScope, config.deliveryScope.split(' (')[0], '', language).title],
+      lines: [getDeliveryScopeText(config.deliveryScope, config.deliveryScope.split(' (')[0], '', language).title,
+        `${en ? 'Documentation' : 'Documentação'}: ${config.projectDocs.join(', ') || none}`,
+      ],
     },
   ];
 
@@ -112,6 +116,10 @@ export function Layer7Review() {
             </ul>
           </>
         )}
+      </SectionCard>
+
+      <SectionCard title={en ? 'Base Project' : 'Projeto Base'}>
+        <StarterDownload />
       </SectionCard>
 
       <SectionCard title={en ? 'Summary' : 'Resumo'}>

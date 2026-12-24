@@ -63,6 +63,9 @@ export type ImageVisualStyle =
   | 'Vetores Flat Geométricos'
   | 'Gradientes Abstratos';
 
+export type Packaging = 'Jar' | 'War';
+export type ProjectDoc = 'README' | 'CHANGELOG' | 'ROADMAP';
+
 export type AssetRulesMode = 'Automático' | 'Manual';
 export type IconLibrary =
   | 'Lucide'
@@ -125,6 +128,14 @@ export interface SpringCakeConfig {
   // Camada 1: Base & Stack
   projectName: string;
   projectDescription: string;
+  /** Blank coordinates are derived from the project name. */
+  groupId: string;
+  artifactId: string;
+  packageName: string;
+  packaging: Packaging;
+  /** start.spring.io ids, on top of the ones implied by other choices. */
+  extraDependencies: string[];
+  useStarterProject: boolean;
   javaVersion: JavaVersion;
   springBootVersion: SpringBootVersion;
   buildTool: BuildTool;
@@ -177,6 +188,7 @@ export interface SpringCakeConfig {
 
   // Camada 6: Escopo Final
   deliveryScope: DeliveryScope;
+  projectDocs: ProjectDoc[];
 }
 
 export interface OllamaModelInfo {

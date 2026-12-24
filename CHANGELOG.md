@@ -10,6 +10,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Adicionado
 - **Prévia visual ao vivo** do design (cores, fonte, bordas e layout) com as entidades do projeto; abre ao entrar na Camada 3.
 - **Camada 7 (Revisão):** lacunas, conflitos e resumo, com atalho para a camada correspondente.
+- **Dependências no estilo Spring Initializr** (Camada 1): busca e 24 opções extras (Kafka, RabbitMQ, WebSocket, Spring Cloud, Spring AI e outras), cada uma com regra de uso no prompt.
+- **Baixar projeto base (.zip)** gerado pelo start.spring.io, com opção para o prompt completar esse projeto.
+- **Dados do projeto:** Group, Artifact, Pacote e Jar/War.
+- **Documentação do projeto** (Camada 6): escolha se a IA deve escrever `README.md`, `CHANGELOG.md` e `ROADMAP.md`.
 - **Diretrizes visuais automáticas ou manuais** (Camada 4): ícones, fotos, SVGs inline, prompts de imagem e regras próprias.
 - **Exportar e importar** a configuração em JSON, com validação do arquivo.
 - Presets de Java `25` e Spring Boot `3.5`, `4.1` e `4.2`, com convenções próprias da linha 4.x (starters modulares, Jackson 3, `@MockitoBean`).

@@ -1,6 +1,7 @@
 import type { AppLanguage } from '../store/useSpringCakeStore';
 import type { SpringCakeConfig, WizardLayerId } from '../types/springcake';
 import { contrastRatio, isHexColor } from './color';
+import { invalidCoordinates } from './initializr';
 import { derivePromptFacts } from './promptFacts';
 
 export interface ReviewIssue {
@@ -50,6 +51,14 @@ export function reviewConfig(
     add('conflict', 0, 'java-boot', `Spring Boot ${facts.boot} exige Java 17 ou superior (atual: ${facts.java}).`, `Spring Boot ${facts.boot} requires Java 17 or later (current: ${facts.java}).`);
   if (config.useJavaRecords && facts.javaMajor < 16)
     add('conflict', 0, 'records', `Java Records exigem Java 16 ou superior (atual: ${facts.java}).`, `Java Records require Java 16 or later (current: ${facts.java}).`);
+
+  for (const value of invalidCoordinates(config))
+    add('conflict', 0, `coordinates-${value}`, `"${value}" não é um Group, Artifact ou Pacote válido.`, `"${value}" is not a valid Group, Artifact, or Package.`);
+  if (
+    config.extraDependencies.includes('spring-ai-vectordb-pgvector') &&
+    config.database !== 'PostgreSQL'
+  )
+    add('conflict', 0, 'pgvector', `PGvector exige PostgreSQL (atual: ${config.database}).`, `PGvector requires PostgreSQL (current: ${config.database}).`);
 
   // Layer 2
   const entities = config.entities.filter(

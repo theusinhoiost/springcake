@@ -1,8 +1,8 @@
 import { AlertTriangle, Check } from 'lucide-react';
-import { DELIVERY_SCOPES } from '../../constants/presets';
+import { DELIVERY_SCOPES, PROJECT_DOCS } from '../../constants/presets';
 import { getDeliveryScopeText } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
-import { SectionCard } from '../ui/FormControls';
+import { CheckboxCard, SectionCard } from '../ui/FormControls';
 
 export function Layer6Scope() {
   const config = useSpringCakeStore((s) => s.config);
@@ -13,6 +13,12 @@ export function Layer6Scope() {
   const conflictingScope =
     config.frontendFramework === 'Nenhum (Apenas API)' &&
     config.deliveryScope.startsWith('Apenas Frontend');
+
+  const docSubtitles = {
+    README: en ? 'How to run, test, and configure' : 'Como rodar, testar e configurar',
+    CHANGELOG: en ? 'Version history' : 'Histórico de versões',
+    ROADMAP: en ? 'Next steps in phases' : 'Próximos passos em fases',
+  };
 
   return (
     <div className="space-y-4">
@@ -75,6 +81,34 @@ export function Layer6Scope() {
               </button>
             );
           })}
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={en ? 'Project Documentation' : 'Documentação do Projeto'}
+        description={
+          en
+            ? 'Files the AI should write along with the code.'
+            : 'Arquivos que a IA deve escrever junto com o código.'
+        }
+      >
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {PROJECT_DOCS.map((doc) => (
+            <CheckboxCard
+              key={doc}
+              label={`${doc}.md`}
+              subtitle={docSubtitles[doc]}
+              checked={config.projectDocs.includes(doc)}
+              onToggle={() =>
+                updateConfig(
+                  'projectDocs',
+                  PROJECT_DOCS.filter(
+                    (d) => config.projectDocs.includes(d) !== (d === doc)
+                  )
+                )
+              }
+            />
+          ))}
         </div>
       </SectionCard>
     </div>

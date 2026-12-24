@@ -4,12 +4,14 @@ import {
   DEFAULT_CONFIG,
   DELIVERY_SCOPES,
   ICON_LIBRARIES,
+  PROJECT_DOCS,
   IMAGE_VISUAL_STYLES,
   PHOTO_SOURCES,
   STANDARD_PAGES,
   TESTING_STRATEGIES,
   THEME_PRESETS,
 } from '../constants/presets';
+import { DEPENDENCY_IDS } from '../constants/dependencies';
 import type { DomainEntity, SpringCakeConfig } from '../types/springcake';
 
 const FILE_SCHEMA = 1;
@@ -19,6 +21,7 @@ const CHOICES: {
   [K in keyof SpringCakeConfig]?: readonly SpringCakeConfig[K][];
 } = {
   buildTool: ['Maven', 'Gradle'],
+  packaging: ['Jar', 'War'],
   database: ['PostgreSQL', 'MySQL', 'MongoDB', 'H2'],
   migrations: ['Flyway', 'Liquibase', 'Nenhuma'],
   architecture: ['Camadas Tradicionais', 'Hexagonal', 'Clean Architecture'],
@@ -63,6 +66,8 @@ const LIST_CHOICES = {
   testingStrategies: TESTING_STRATEGIES,
   requiredAssets: ASSET_OPTIONS,
   standardPages: STANDARD_PAGES,
+  extraDependencies: DEPENDENCY_IDS,
+  projectDocs: PROJECT_DOCS,
 } as const;
 
 export interface ImportedConfig {

@@ -6,6 +6,7 @@ import type {
   ImageVisualStyle,
   OllamaExecutionMode,
   PhotoSource,
+  ProjectDoc,
   SpringCakeConfig,
   StandardPage,
   TestingStrategy,
@@ -74,6 +75,8 @@ export const ASSET_OPTIONS: AssetOption[] = [
   'Cards de Produto/Serviço',
 ];
 
+export const PROJECT_DOCS: ProjectDoc[] = ['README', 'CHANGELOG', 'ROADMAP'];
+
 export const ASSET_RULES_MODES: AssetRulesMode[] = ['Automático', 'Manual'];
 
 export const ICON_LIBRARIES: IconLibrary[] = [
@@ -138,6 +141,12 @@ export const TESTING_STRATEGIES: TestingStrategy[] = [
 export const DEFAULT_CONFIG: SpringCakeConfig = {
   projectName: '',
   projectDescription: '',
+  groupId: 'com.app',
+  artifactId: '',
+  packageName: '',
+  packaging: 'Jar',
+  extraDependencies: [],
+  useStarterProject: false,
   javaVersion: '21',
   springBootVersion: '4.1',
   buildTool: 'Maven',
@@ -195,12 +204,19 @@ export const DEFAULT_CONFIG: SpringCakeConfig = {
 
   deliveryScope:
     'Blueprint Completo (Arquitetura + Backend + Frontend + Design + Prompts de Imagem)',
+  projectDocs: ['README'],
 };
 
 export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
   projectName: 'VelvetCart Commerce',
   projectDescription:
     'Plataforma de e-commerce B2C headless de alta performance para curadoria de eletrônicos e acessórios minimalistas, com gestão de estoque em tempo real, checkout transparente e painel administrativo com KPIs financeiros.',
+  groupId: 'com.app',
+  artifactId: '',
+  packageName: '',
+  packaging: 'Jar',
+  extraDependencies: [],
+  useStarterProject: false,
   javaVersion: '21',
   springBootVersion: '4.1',
   buildTool: 'Maven',
@@ -308,4 +324,5 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
 
   deliveryScope:
     'Blueprint Completo (Arquitetura + Backend + Frontend + Design + Prompts de Imagem)',
+  projectDocs: ['README'],
 };
