@@ -19,11 +19,26 @@ import type {
 export type AppTheme = 'dark' | 'light';
 export type AppLanguage = 'pt' | 'en';
 
+export type RightTab = 'prompt' | 'preview' | 'ollama';
+
+/** The design layer opens the live preview; leaving it goes back to the prompt. */
+function goToLayer(
+  state: Pick<SpringCakeStore, 'activeLayer' | 'rightTab'>,
+  layer: WizardLayerId
+): Pick<SpringCakeStore, 'activeLayer' | 'rightTab'> {
+  let { rightTab } = state;
+  if (layer !== state.activeLayer) {
+    if (layer === 2 && rightTab === 'prompt') rightTab = 'preview';
+    else if (state.activeLayer === 2 && rightTab === 'preview') rightTab = 'prompt';
+  }
+  return { activeLayer: layer, rightTab };
+}
+
 interface SpringCakeStore {
   config: SpringCakeConfig;
   activeLayer: WizardLayerId;
   promptFormat: PromptFormat;
-  rightTab: 'prompt' | 'ollama';
+  rightTab: RightTab;
   selectedModel: string;
   ollamaExecutionMode: OllamaExecutionMode;
   theme: AppTheme;
@@ -33,7 +48,7 @@ interface SpringCakeStore {
   nextLayer: () => void;
   prevLayer: () => void;
   setPromptFormat: (format: PromptFormat) => void;
-  setRightTab: (tab: 'prompt' | 'ollama') => void;
+  setRightTab: (tab: RightTab) => void;
   setSelectedModel: (model: string) => void;
   setOllamaExecutionMode: (mode: OllamaExecutionMode) => void;
   toggleTheme: () => void;
@@ -61,6 +76,8 @@ interface SpringCakeStore {
   toggleStandardPage: (page: StandardPage) => void;
   toggleTestingStrategy: (strategy: TestingStrategy) => void;
 
+  /** Replaces the whole config, e.g. from an imported file. */
+  setConfig: (config: SpringCakeConfig) => void;
   loadEcommerceExample: () => void;
   resetAll: () => void;
 }
@@ -80,15 +97,15 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
       theme: 'dark',
       language: 'pt',
 
-      setActiveLayer: (layer) => set({ activeLayer: layer }),
+      setActiveLayer: (layer) => set((state) => goToLayer(state, layer)),
       nextLayer: () =>
-        set((state) => ({
-          activeLayer: Math.min(5, state.activeLayer + 1) as WizardLayerId,
-        })),
+        set((state) =>
+          goToLayer(state, Math.min(6, state.activeLayer + 1) as WizardLayerId)
+        ),
       prevLayer: () =>
-        set((state) => ({
-          activeLayer: Math.max(0, state.activeLayer - 1) as WizardLayerId,
-        })),
+        set((state) =>
+          goToLayer(state, Math.max(0, state.activeLayer - 1) as WizardLayerId)
+        ),
 
       setPromptFormat: (format) => set({ promptFormat: format }),
       setRightTab: (tab) => set({ rightTab: tab }),
@@ -254,8 +271,11 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
           };
         }),
 
+      setConfig: (config) =>
+        set((state) => ({ config, ...goToLayer(state, 0) })),
+
       loadEcommerceExample: () =>
-        set({
+        set((state) => ({
           config: {
             ...ECOMMERCE_EXAMPLE_CONFIG,
             entities: ECOMMERCE_EXAMPLE_CONFIG.entities.map((e) => ({ ...e })),
@@ -263,11 +283,11 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
             standardPages: [...ECOMMERCE_EXAMPLE_CONFIG.standardPages],
             testingStrategies: [...ECOMMERCE_EXAMPLE_CONFIG.testingStrategies],
           },
-          activeLayer: 0,
-        }),
+          ...goToLayer(state, 0),
+        })),
 
       resetAll: () =>
-        set({
+        set((state) => ({
           config: {
             ...DEFAULT_CONFIG,
             entities: [
@@ -282,8 +302,8 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
             standardPages: [...DEFAULT_CONFIG.standardPages],
             testingStrategies: [...DEFAULT_CONFIG.testingStrategies],
           },
-          activeLayer: 0,
-        }),
+          ...goToLayer(state, 0),
+        })),
     }),
     {
       name: 'springcake-storage-v1',
@@ -302,6 +322,7 @@ export const useSpringCakeStore = create<SpringCakeStore>()(
         return {
           ...currentState,
           ...persisted,
+          rightTab: persisted.activeLayer === 2 ? 'preview' : currentState.rightTab,
           config: {
             ...DEFAULT_CONFIG,
             ...(persisted.config ?? {}),

@@ -91,7 +91,7 @@ export type OllamaExecutionMode =
   | 'Camada 2: Design & Frontend'
   | 'Camada 3: Assets & Prompts de Imagem';
 
-export type WizardLayerId = 0 | 1 | 2 | 3 | 4 | 5;
+export type WizardLayerId = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface DomainEntity {
   id: string;

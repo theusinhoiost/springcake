@@ -9,6 +9,7 @@ import {
   Cpu,
   Download,
   Eraser,
+  Eye,
   FileCode2,
   Loader2,
   Play,
@@ -16,6 +17,7 @@ import {
   Square,
   Terminal,
 } from 'lucide-react';
+import { DesignPreview } from './DesignPreview';
 import { OLLAMA_EXECUTION_MODES } from '../../constants/presets';
 import { translateOption } from '../../i18n/translations';
 import {
@@ -27,6 +29,7 @@ import {
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import { buildPrompt, estimatePromptStats } from '../../utils/promptBuilder';
 import { useStickToBottom } from '../../hooks/useStickToBottom';
+import { downloadText, projectSlug } from '../../utils/download';
 import type { OllamaStatusState } from '../../hooks/useOllamaStatus';
 import type { OllamaExecutionMode } from '../../types/springcake';
 
@@ -115,23 +118,11 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
   };
 
   const handleDownloadMd = () => {
-    const slug = (config.projectName.trim() || 'springcake-project')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-    const blob = new Blob([generatedPrompt], {
-      type: 'text/markdown;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${slug || 'springcake'}-prompt.md`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadText(
+      `${projectSlug(config.projectName)}-prompt.md`,
+      generatedPrompt,
+      'text/markdown'
+    );
   };
 
   const handleCopyStreamOutput = async () => {
@@ -303,6 +294,18 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
           </button>
           <button
             type="button"
+            onClick={() => setRightTab('preview')}
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+              rightTab === 'preview'
+                ? 'bg-white text-zinc-900 shadow-sm dark:bg-[#27272A] dark:text-zinc-100'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5 text-[#6366F1]" />
+            {en ? 'Preview' : 'Prévia'}
+          </button>
+          <button
+            type="button"
             onClick={() => setRightTab('ollama')}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
               rightTab === 'ollama'
@@ -319,7 +322,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
         </div>
 
         {/* Live Token Counter */}
-        <div className="hidden items-center gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 sm:flex">
+        <div className="hidden items-center gap-2 whitespace-nowrap font-mono text-[11px] text-zinc-500 dark:text-zinc-400 sm:flex lg:hidden xl:flex">
           <span>
             {stats.words.toLocaleString(en ? 'en-US' : 'pt-BR')}{' '}
             {en ? 'words' : 'palavras'}
@@ -413,6 +416,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
           </div>
         </div>
       )}
+
+      {rightTab === 'preview' && <DesignPreview />}
 
       {/* TAB 2: EXECUTAR NO OLLAMA */}
       {rightTab === 'ollama' && (

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 import { THEME_PRESETS } from '../../constants/presets';
 import { getPresetDescription, translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
@@ -12,6 +12,8 @@ import {
 export function Layer3DesignSystem() {
   const config = useSpringCakeStore((s) => s.config);
   const updateConfig = useSpringCakeStore((s) => s.updateConfig);
+  const rightTab = useSpringCakeStore((s) => s.rightTab);
+  const setRightTab = useSpringCakeStore((s) => s.setRightTab);
   const applyThemePreset = useSpringCakeStore((s) => s.applyThemePreset);
   const language = useSpringCakeStore((s) => s.language);
   const en = language === 'en';
@@ -19,6 +21,16 @@ export function Layer3DesignSystem() {
 
   return (
     <div className="space-y-4">
+      {rightTab !== 'preview' && (
+        <button
+          type="button"
+          onClick={() => setRightTab('preview')}
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-50 py-2 text-xs font-medium text-indigo-700 transition-colors hover:border-indigo-500 dark:bg-indigo-500/15 dark:text-indigo-200"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          {en ? 'Show live preview' : 'Ver prévia ao vivo'}
+        </button>
+      )}
       <SectionCard
         title={en ? 'Theme Presets (1 Click)' : 'Presets de Tema (1 Clique)'}
         description={

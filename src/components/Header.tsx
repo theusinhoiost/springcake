@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   CakeSlice,
   ChevronDown,
+  FileDown,
+  FileUp,
   Info,
   Moon,
   RefreshCw,
@@ -12,6 +14,8 @@ import {
 import { DEFAULT_CONFIG, ECOMMERCE_EXAMPLE_CONFIG } from '../constants/presets';
 import { formatModelSize, ollamaServeCommand } from '../services/ollamaService';
 import { useSpringCakeStore } from '../store/useSpringCakeStore';
+import { parseConfigFile, serializeConfig } from '../utils/configFile';
+import { downloadText, projectSlug } from '../utils/download';
 import type { OllamaStatusState } from '../hooks/useOllamaStatus';
 import type { SpringCakeConfig } from '../types/springcake';
 
@@ -61,6 +65,41 @@ export function Header({ ollama }: HeaderProps) {
     action();
   };
 
+  const setConfig = useSpringCakeStore((s) => s.setConfig);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = () => {
+    const { config } = useSpringCakeStore.getState();
+    downloadText(
+      `${projectSlug(config.projectName)}.springcake.json`,
+      serializeConfig(config),
+      'application/json'
+    );
+  };
+
+  const handleImport = async (file: File) => {
+    const imported = parseConfigFile(await file.text().catch(() => ''));
+    if (!imported) {
+      window.alert(
+        en
+          ? 'This is not a SpringCake configuration file. Nothing was changed.'
+          : 'Este não é um arquivo de configuração do SpringCake. Nada foi alterado.'
+      );
+      return;
+    }
+    replaceConfig(() => {
+      setConfig(imported.config);
+      if (imported.ignored.length > 0) {
+        window.alert(
+          (en
+            ? 'Imported. These fields were missing or invalid and use defaults or only their valid values: '
+            : 'Importado. Estes campos estavam ausentes ou inválidos e usam o padrão ou só os valores válidos: ') +
+            imported.ignored.join(', ')
+        );
+      }
+    });
+  };
+
   const [popoverOpen, setPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -95,7 +134,7 @@ export function Header({ ollama }: HeaderProps) {
             v{__APP_VERSION__}
           </span>
         </div>
-        <span className="hidden text-xs text-zinc-500 lg:inline">
+        <span className="hidden text-xs text-zinc-500 xl:inline">
           · {en ? 'Layered Full-Stack Architecture' : 'Arquitetura Full-Stack em Camadas'}
         </span>
       </div>
@@ -267,6 +306,42 @@ export function Header({ ollama }: HeaderProps) {
           <Trash2 className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">{en ? 'Clear' : 'Limpar'}</span>
         </button>
+
+        {/* Export / import configuration */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ''; // allows picking the same file again
+            if (file) void handleImport(file);
+          }}
+        />
+        {[
+          {
+            label: en ? 'Import configuration (JSON)' : 'Importar configuração (JSON)',
+            Icon: FileUp,
+            onClick: () => fileInputRef.current?.click(),
+          },
+          {
+            label: en ? 'Export configuration (JSON)' : 'Exportar configuração (JSON)',
+            Icon: FileDown,
+            onClick: handleExport,
+          },
+        ].map(({ label, Icon, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            aria-label={label}
+            title={label}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          >
+            <Icon className="h-3.5 w-3.5" />
+          </button>
+        ))}
 
         {/* Language Toggle (PT / EN) */}
         <button

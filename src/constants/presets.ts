@@ -236,6 +236,13 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
         'id: UUID, quantidade: Integer, precoUnitarioSnapshot: BigDecimal, subtotal: BigDecimal',
       relationships: 'N:1 com Pedido, N:1 com Produto',
     },
+    {
+      id: 'ecom-6',
+      name: 'Endereco',
+      fields:
+        'id: UUID, logradouro: String, numero: String, complemento: String, cidade: String, uf: String, cep: String',
+      relationships: 'N:1 com Cliente',
+    },
   ],
   businessRules:
     '1. Nunca permitir fechamento de pedido se estoqueDisponivel < quantidade solicitada (usar lock otimista @Version em Produto para evitar overselling).\n2. O precoUnitarioSnapshot do ItemPedido deve congelar o preço vigente no momento da compra.\n3. Cancelamento de pedido PAGO ou PENDENTE deve estornar automaticamente o saldo de estoque em transação atômica.\n4. Apenas usuários com role ADMIN podem cadastrar/editar produtos e visualizar métricas globais de receita.',

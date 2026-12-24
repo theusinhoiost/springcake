@@ -163,6 +163,12 @@ export function getWizardLayersMeta(language: AppLanguage): LayerMeta[] {
         fullTitle: 'Final Scope',
         subtitle: 'AI delivery format (Full Blueprint or layered)',
       },
+      {
+        id: 6,
+        shortLabel: '7. Review',
+        fullTitle: 'Review',
+        subtitle: 'Gaps, conflicts, and a summary before using the prompt',
+      },
     ];
   }
 
@@ -203,6 +209,12 @@ export function getWizardLayersMeta(language: AppLanguage): LayerMeta[] {
       shortLabel: '6. Escopo',
       fullTitle: 'Escopo Final',
       subtitle: 'Formato de entrega da IA (Blueprint completo ou em camadas)',
+    },
+    {
+      id: 6,
+      shortLabel: '7. Revisão',
+      fullTitle: 'Revisão',
+      subtitle: 'Lacunas, conflitos e resumo antes de usar o prompt',
     },
   ];
 }

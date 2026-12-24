@@ -17,11 +17,11 @@
 
 Escrever prompts genéricos para gerar sistemas Full-Stack costuma resultar em código inconsistente, dependências obsoletas (`javax.*` em vez de `jakarta.*`), entidades sem validação e interfaces sem identidade visual.
 
-O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** e traduz cada decisão técnica em instruções arquiteturais concretas — prontas para colar em qualquer IA (Claude, Gemini, ChatGPT) ou executar localmente via **Ollama** sem enviar nada para a nuvem.
+O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras e uma revisão final** e traduz cada decisão técnica em instruções arquiteturais concretas — prontas para colar em qualquer IA (Claude, Gemini, ChatGPT) ou executar localmente via **Ollama** sem enviar nada para a nuvem.
 
 ---
 
-## 🎂 As 6 Camadas do Wizard
+## 🎂 As Camadas do Wizard
 
 | Camada | Foco | O que você configura |
 | :--- | :--- | :--- |
@@ -31,11 +31,14 @@ O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** 
 | **4. Decoração** | Imagens & Assets Visuais | Direção de arte (*3D Minimalista*, *Fotografia Real*, *Vetores Flat*, *Gradientes Abstratos*), seleção de assets (`Logo SVG`, `Hero Banner`, `Empty States`, `Avatares`, `Cards`) + injeção automática de regras (`lucide-react`, SVGs inline na paleta, URLs reais do Unsplash e seção final dedicada com prompts em inglês para **Imagen / Midjourney**). |
 | **5. Fatias** | Telas & Fluxos | Checkboxes rápidos de páginas padrão (*Login/Registro*, *Dashboard com KPIs*, *Listagem/CRUD*, *Detalhes*, *Configurações*) + fluxos específicos customizados. |
 | **6. Escopo** | Contrato de Entrega | Escolha entre **Blueprint Completo**, **Apenas Backend Spring Boot**, **Apenas Frontend & Design System** ou **Geração em Cadeia (3 prompts sequenciais numerados)**. |
+| **7. Revisão** | Conferência final | Lista lacunas e conflitos entre as escolhas (cada item leva à camada que o resolve) e resume toda a configuração. |
 
 ---
 
 ## ⚡ Recursos Principais
 
+- **Prévia Visual ao Vivo:** veja cores, fonte, bordas e layout aplicados a uma amostra do seu app (login, dashboard, listagem, detalhes, configurações), com as suas entidades.
+- **Exportar / Importar (JSON):** faça backup, compartilhe ou alterne entre configurações de projeto.
 - **Split-Screen em Tempo Real (50% / 50%):** edite na esquerda e veja o prompt se atualizar instantaneamente à direita.
 - **Formato Markdown ou XML Tags:** alterne com 1 clique, visualize estimativa de palavras/tokens, copie ou baixe em `.md`.
 - **Integração Nativa com Ollama Local (`http://localhost:11434`):**
@@ -115,7 +118,8 @@ src/
 │       ├── Layer3DesignSystem.tsx # Presets de tema + Tokens visuais
 │       ├── Layer4Decoration.tsx   # Direção de arte + Assets + Prompts de imagem
 │       ├── Layer5Screens.tsx      # Páginas padrão + Fluxos customizados
-│       └── Layer6Scope.tsx        # Escopo de entrega final
+│       ├── Layer6Scope.tsx        # Escopo de entrega final
+│       └── Layer7Review.tsx       # Lacunas, conflitos e resumo
 ├── constants/
 │   └── presets.ts                 # Presets de tema, opções e exemplo E-commerce
 ├── hooks/

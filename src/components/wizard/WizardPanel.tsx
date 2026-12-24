@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ClipboardCheck,
   Database,
   Flag,
   Image,
@@ -18,6 +19,7 @@ import { Layer3DesignSystem } from './Layer3DesignSystem';
 import { Layer4Decoration } from './Layer4Decoration';
 import { Layer5Screens } from './Layer5Screens';
 import { Layer6Scope } from './Layer6Scope';
+import { Layer7Review } from './Layer7Review';
 
 interface WizardPanelProps {
   ollama: OllamaStatusState;
@@ -30,6 +32,7 @@ const LAYER_ICONS: Record<WizardLayerId, typeof Layers> = {
   3: Image,
   4: LayoutTemplate,
   5: Flag,
+  6: ClipboardCheck,
 };
 
 export function WizardPanel({ ollama }: WizardPanelProps) {
@@ -46,12 +49,12 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col border-b border-zinc-200 bg-zinc-50/70 transition-colors dark:border-[#27272A] dark:bg-[#09090B] lg:border-b-0 lg:border-r">
-      {/* 6 Layer Navigation Tabs */}
+      {/* Layer Navigation Tabs */}
       <nav
         aria-label={en ? 'Wizard Layers' : 'Camadas do Wizard'}
         className="shrink-0 border-b border-zinc-200 bg-white px-3 py-2.5 dark:border-[#27272A] dark:bg-[#09090B]"
       >
-        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+        <div className="grid grid-cols-4 gap-1.5 2xl:grid-cols-7">
           {layers.map((layer) => {
             const Icon = LAYER_ICONS[layer.id];
             const isActive = activeLayer === layer.id;
@@ -102,6 +105,7 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
         {activeLayer === 3 && <Layer4Decoration />}
         {activeLayer === 4 && <Layer5Screens />}
         {activeLayer === 5 && <Layer6Scope />}
+        {activeLayer === 6 && <Layer7Review />}
       </div>
 
       {/* Bottom Stepper Footer */}
@@ -137,7 +141,7 @@ export function WizardPanel({ ollama }: WizardPanelProps) {
         <button
           type="button"
           onClick={nextLayer}
-          disabled={activeLayer === 5}
+          disabled={activeLayer === 6}
           className="flex items-center gap-1.5 rounded-md bg-[#6366F1] px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {en ? 'Next' : 'Próximo'}

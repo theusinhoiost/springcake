@@ -8,6 +8,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Não lançado]
 
 ### Adicionado
+- **Prévia visual ao vivo** do design (cores, fonte, bordas e layout) com as entidades do projeto; abre ao entrar na Camada 3.
+- **Camada 7 (Revisão):** lacunas, conflitos e resumo, com atalho para a camada correspondente.
+- **Exportar e importar** a configuração em JSON, com validação do arquivo.
 - Presets de Java `25` e Spring Boot `3.5`, `4.1` e `4.2`, com convenções próprias da linha 4.x (starters modulares, Jackson 3, `@MockitoBean`).
 - Testes automatizados com Vitest (`npm test`).
 - Confirmação antes de "Limpar" ou "Carregar Exemplo" substituir dados preenchidos.
@@ -18,6 +21,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - "Sugerir Entidades com IA" acrescenta às entidades existentes em vez de substituí-las.
 
 ### Corrigido
+- O exemplo de e-commerce referenciava a entidade `Endereco` sem defini-la.
 - **Contexto do Ollama:** `num_ctx` agora é dimensionado por execução; antes o prompt podia ocupar quase toda a janela padrão de 4096 tokens.
 - **Escopo de entrega:** "Apenas Backend" e "Apenas Frontend" não incluem mais seções fora do escopo; o modo Apenas API não pede mais ícones e imagens.
 - **Prompts incoerentes:** Angular recebia `lucide-react`/Radix, MongoDB recebia isolamento SQL e `@DataJpaTest`, H2 recebia um `H2Container` inexistente e Spring Boot 2.x recebia `ProblemDetail` e Virtual Threads.
