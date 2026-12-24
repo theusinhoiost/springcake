@@ -38,6 +38,7 @@ Writing generic prompts to generate Full-Stack systems often leads to inconsiste
 ## ⚡ Key Features
 
 - **Live Design Preview:** see colors, font, borders, and layout applied to a sample of your app (login, dashboard, listing, details, settings), using your own entities.
+- **Automatic or Manual Visual Guidelines:** keep the recommended asset rules or choose icon library, photo source, inline SVGs, image prompts, and your own rules.
 - **Export / Import (JSON):** back up, share, or switch between project configurations.
 - **Real-Time Split-Screen (50% / 50%):** edit on the left and watch the prompt update live on the right.
 - **Markdown or XML Tags Format:** switch with 1 click, view word/token estimates, copy, or download as `.md`.

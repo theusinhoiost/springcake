@@ -42,6 +42,12 @@ const OPTION_EN_MAP: Record<string, string> = {
   'Avatares de Usuário': 'User Avatars',
   'Cards de Produto/Serviço': 'Product/Service Cards',
 
+  // Asset rules
+  Automático: 'Automatic',
+  'IA escolhe': 'AI chooses',
+  'Arquivos locais': 'Local files',
+  'Sem fotos': 'No photos',
+
   // Standard pages
   'Login / Registro': 'Login / Sign Up',
   'Dashboard com KPIs': 'KPI Dashboard',

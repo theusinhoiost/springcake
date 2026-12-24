@@ -1,8 +1,11 @@
 import {
   ASSET_OPTIONS,
+  ASSET_RULES_MODES,
   DEFAULT_CONFIG,
   DELIVERY_SCOPES,
+  ICON_LIBRARIES,
   IMAGE_VISUAL_STYLES,
+  PHOTO_SOURCES,
   STANDARD_PAGES,
   TESTING_STRATEGIES,
   THEME_PRESETS,
@@ -50,6 +53,9 @@ const CHOICES: {
   borderStyle: ['Arredondadas 12px', 'Suaves 6px', 'Retas 0px'],
   layoutStyle: ['Sidebar Fixa + Header', 'Top Navbar Minimalista'],
   imageStyle: IMAGE_VISUAL_STYLES,
+  assetRulesMode: ASSET_RULES_MODES,
+  iconLibrary: ICON_LIBRARIES,
+  photoSource: PHOTO_SOURCES,
   deliveryScope: DELIVERY_SCOPES.map((s) => s.value),
 };
 
@@ -61,7 +67,7 @@ const LIST_CHOICES = {
 
 export interface ImportedConfig {
   config: SpringCakeConfig;
-  /** Fields that were missing or invalid and fell back to the defaults. */
+  /** Fields holding invalid values. Missing ones silently use the defaults. */
   ignored: string[];
 }
 
@@ -103,6 +109,8 @@ export function parseConfigFile(text: string): ImportedConfig | null {
 
   for (const key of Object.keys(DEFAULT_CONFIG) as (keyof SpringCakeConfig)[]) {
     const value = raw[key];
+    // Files exported by older versions do not have the newer fields
+    if (value === undefined) continue;
     const choices = CHOICES[key] as readonly unknown[] | undefined;
 
     if (key === 'entities') {

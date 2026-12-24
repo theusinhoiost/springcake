@@ -46,7 +46,11 @@ export function Layer7Review() {
     },
     {
       layer: 3,
-      lines: [t(config.imageStyle), config.requiredAssets.map(t).join(', ') || none],
+      lines: [
+        t(config.imageStyle),
+        config.requiredAssets.map(t).join(', ') || none,
+        `${en ? 'Guidelines' : 'Diretrizes'}: ${t(config.assetRulesMode)}`,
+      ],
     },
     { layer: 4, lines: [config.standardPages.map(t).join(', ') || none] },
     {

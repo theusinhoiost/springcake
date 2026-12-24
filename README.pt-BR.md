@@ -38,6 +38,7 @@ O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras e 
 ## ⚡ Recursos Principais
 
 - **Prévia Visual ao Vivo:** veja cores, fonte, bordas e layout aplicados a uma amostra do seu app (login, dashboard, listagem, detalhes, configurações), com as suas entidades.
+- **Diretrizes Visuais Automáticas ou Manuais:** use as regras recomendadas ou escolha biblioteca de ícones, origem das fotos, SVGs inline, prompts de imagem e regras próprias.
 - **Exportar / Importar (JSON):** faça backup, compartilhe ou alterne entre configurações de projeto.
 - **Split-Screen em Tempo Real (50% / 50%):** edite na esquerda e veja o prompt se atualizar instantaneamente à direita.
 - **Formato Markdown ou XML Tags:** alterne com 1 clique, visualize estimativa de palavras/tokens, copie ou baixe em `.md`.

@@ -48,3 +48,10 @@ it('keeps commas inside enum lists when parsing fields', () => {
     { name: 'total', type: 'BigDecimal' },
   ]);
 });
+
+it('accepts files from older versions without the newer fields', () => {
+  const { assetRulesMode: _mode, iconLibrary: _icons, ...older } = ECOMMERCE_EXAMPLE_CONFIG;
+  const result = parseConfigFile(JSON.stringify({ app: 'springcake', config: older }))!;
+  expect(result.ignored).toEqual([]);
+  expect(result.config.assetRulesMode).toBe('Automático');
+});

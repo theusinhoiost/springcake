@@ -1,8 +1,11 @@
 import type {
   AssetOption,
+  AssetRulesMode,
   DeliveryScope,
+  IconLibrary,
   ImageVisualStyle,
   OllamaExecutionMode,
+  PhotoSource,
   SpringCakeConfig,
   StandardPage,
   TestingStrategy,
@@ -69,6 +72,22 @@ export const ASSET_OPTIONS: AssetOption[] = [
   'Ilustrações de Empty State (Listas Vazias)',
   'Avatares de Usuário',
   'Cards de Produto/Serviço',
+];
+
+export const ASSET_RULES_MODES: AssetRulesMode[] = ['Automático', 'Manual'];
+
+export const ICON_LIBRARIES: IconLibrary[] = [
+  'Lucide',
+  'Heroicons',
+  'Phosphor',
+  'Tabler',
+  'IA escolhe',
+];
+
+export const PHOTO_SOURCES: PhotoSource[] = [
+  'Unsplash',
+  'Arquivos locais',
+  'Sem fotos',
 ];
 
 export const STANDARD_PAGES: StandardPage[] = [
@@ -164,6 +183,12 @@ export const DEFAULT_CONFIG: SpringCakeConfig = {
     'Logo SVG Minimalista',
     'Ilustrações de Empty State (Listas Vazias)',
   ],
+  assetRulesMode: 'Automático',
+  iconLibrary: 'Lucide',
+  useInlineSvg: true,
+  photoSource: 'Unsplash',
+  useImagePrompts: true,
+  customAssetRules: '',
 
   standardPages: ['Login / Registro', 'Dashboard com KPIs', 'Listagem / CRUD Principal'],
   customFlows: '',
@@ -264,6 +289,12 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
     'Avatares de Usuário',
     'Cards de Produto/Serviço',
   ],
+  assetRulesMode: 'Automático',
+  iconLibrary: 'Lucide',
+  useInlineSvg: true,
+  photoSource: 'Unsplash',
+  useImagePrompts: true,
+  customAssetRules: '',
 
   standardPages: [
     'Login / Registro',

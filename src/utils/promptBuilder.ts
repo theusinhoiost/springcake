@@ -1,5 +1,6 @@
 import type { AppLanguage } from '../store/useSpringCakeStore';
 import { translateOption } from '../i18n/translations';
+import { assetRuleLines, resolveAssetRules } from './assetRules';
 import { derivePromptFacts, type PromptFacts } from './promptFacts';
 import type {
   AssetOption,
@@ -167,7 +168,8 @@ function buildSections(
   const basePackage = slugifyPackage(effectiveProjectName);
   const { isApiOnly, isMongo, java: effectiveJava, boot: effectiveBoot } = facts;
   const isDarkTheme = isDarkHex(config.backgroundColor);
-  const hasImagePrompts = facts.includeAssets && config.requiredAssets.length > 0;
+  const assetRules = resolveAssetRules(config);
+  const hasImagePrompts = facts.includeAssets && assetRules.imagePrompts;
 
   // 1. Role
   const roleLines: string[] = [
@@ -539,9 +541,7 @@ function buildSections(
   // 6. Visual Assets & Image Prompts Section
   const assetsLines: string[] = [
     `- **Direção de Arte das Imagens:** ${config.imageStyle} (*${getImageStyleEnglish(config.imageStyle)}*).`,
-    '- **Biblioteca de Ícones (Obrigatória):** Utilize exclusivamente `lucide-react` para todos os ícones de interface, com `strokeWidth={1.75}` consistente e alinhamento óptico.',
-    `- **SVGs Inline na Paleta do Projeto:** Para logos, marcas e ilustrações de Empty State, gere **código SVG inline limpo, otimizado e autocontido**, utilizando estritamente as cores da paleta (\`${config.primaryColor}\`, \`${config.cardColor}\`, \`${config.backgroundColor}\`) sem depender de arquivos externos quebrados.`,
-    '- **Fotografias de Exemplo:** Sempre que precisar de fotos realistas em cards, banners ou avatares no código, utilize **URLs reais e funcionais do Unsplash** (`https://images.unsplash.com/photo-...` com parâmetros `?auto=format&fit=crop&w=...&q=80`), nunca URLs fictícias ou `placeholder.com`.',
+    ...assetRuleLines(config, assetRules, 'pt'),
   ];
 
   if (config.requiredAssets.length > 0) {
@@ -549,12 +549,14 @@ function buildSections(
     config.requiredAssets.forEach((asset) => {
       assetsLines.push(`  - **${asset}** — ${describeAssetForEnglishPrompt(asset)}`);
     });
-    assetsLines.push(
-      `- **Seção Final Dedicada de Prompts de Imagem (Obrigatório):** Ao final da sua resposta, inclua uma seção exclusiva intitulada \`## Ready-to-Use Image Generation Prompts (Imagen / Midjourney)\` contendo, para CADA um dos ${config.requiredAssets.length} assets listados acima, um prompt completo **em inglês**, pronto para copiar e colar no **Google Imagen 3** e **Midjourney v6** (especificando composição, estilo *${getImageStyleEnglish(config.imageStyle)}*, paleta harmônica com \`${config.primaryColor}\` e \`${config.backgroundColor}\`, iluminação, proporção \`--ar\` e diretrizes negativas como *no text, no watermark, clean composition*).`
-    );
+    if (assetRules.imagePrompts) {
+      assetsLines.push(
+        `- **Seção Final Dedicada de Prompts de Imagem (Obrigatório):** Ao final da sua resposta, inclua uma seção exclusiva intitulada \`## Ready-to-Use Image Generation Prompts (Imagen / Midjourney)\` contendo, para CADA um dos ${config.requiredAssets.length} assets listados acima, um prompt completo **em inglês**, pronto para copiar e colar no **Google Imagen 3** e **Midjourney v6** (especificando composição, estilo *${getImageStyleEnglish(config.imageStyle)}*, paleta harmônica com \`${config.primaryColor}\` e \`${config.backgroundColor}\`, iluminação, proporção \`--ar\` e diretrizes negativas como *no text, no watermark, clean composition*).`
+      );
+    }
   } else {
     assetsLines.push(
-      '- **Assets Visuais:** Nenhum asset ilustrativo extra selecionado; foque em iconografia `lucide-react` e micro-interações tipográficas limpas.'
+      '- **Assets Visuais:** Nenhum asset ilustrativo extra selecionado; foque em iconografia e micro-interações tipográficas limpas.'
     );
   }
 
@@ -596,14 +598,22 @@ function buildSections(
       'Entregue EXCLUSIVAMENTE a **Camada de Design System & Frontend**:',
       '1. Configuração de Design Tokens (Tailwind config / CSS variables) refletindo exatamente as cores, fonte e bordas escolhidas.',
       '2. Layout Shell completo (`' + config.layoutStyle + '`) com navegação funcional.',
-      '3. Componentes reutilizáveis, cliente HTTP tipado para consumir a API Spring Boot e implementação das telas selecionadas com SVGs inline e ícones `lucide-react`.'
+      '3. Componentes reutilizáveis, cliente HTTP tipado para consumir a API Spring Boot e implementação das telas selecionadas, seguindo as diretrizes de ícones e assets.'
     );
   } else if (ollamaMode === 'Camada 3: Assets & Prompts de Imagem') {
     deliveryLines.push(
       'Entregue EXCLUSIVAMENTE a **Camada de Assets Visuais & Prompts de Imagem**:',
-      '1. Código SVG inline pronto para produção (Logo minimalista e ilustrações de Empty State) na paleta exata do projeto.',
-      '2. Mapa de URLs reais do Unsplash curadas para os cards/banners/avatares do domínio.',
-      '3. Seção completa em inglês com prompts otimizados para **Google Imagen 3** e **Midjourney v6** cobrindo todos os assets selecionados.'
+      ...numbered([
+        assetRules.inlineSvg
+          ? 'Código SVG inline pronto para produção (Logo minimalista e ilustrações de Empty State) na paleta exata do projeto.'
+          : 'Lista de arquivos de logo e ilustração esperados em `public/images/`, com dimensões e texto `alt`.',
+        assetRules.photos === 'Unsplash' &&
+          'Mapa de URLs reais do Unsplash curadas para os cards/banners/avatares do domínio.',
+        assetRules.photos === 'Arquivos locais' &&
+          'Lista de fotos esperadas em `public/images/`, com dimensões e texto `alt`.',
+        assetRules.imagePrompts &&
+          'Seção completa em inglês com prompts otimizados para **Google Imagen 3** e **Midjourney v6** cobrindo todos os assets selecionados.',
+      ])
     );
   } else {
     switch (config.deliveryScope) {
@@ -614,7 +624,7 @@ function buildSections(
           '2. **Backend Spring Boot Completo:** build file, `application.yml`, migrations, entidades, DTOs, serviços/use cases, controllers, segurança e tratamento global de erros.',
           isApiOnly
             ? '3. **Contrato OpenAPI 3 & Coleção de Testes HTTP** cobrindo todos os fluxos.'
-            : '3. **Design System & Frontend Completo:** tokens de tema, layout shell, componentes principais, páginas/fluxos solicitados, integração tipada com a API e SVGs inline.',
+            : '3. **Design System & Frontend Completo:** tokens de tema, layout shell, componentes principais, páginas/fluxos solicitados, integração tipada com a API e assets visuais conforme as diretrizes.',
           ...(hasImagePrompts
             ? [
                 '4. **Ready-to-Use Image Generation Prompts (Imagen / Midjourney):** seção dedicada em inglês para todos os assets marcados.',
@@ -639,8 +649,8 @@ function buildSections(
           '2. Layout shell responsivo (`' + config.layoutStyle + '`).',
           '3. Componentes base reutilizáveis, tipos TypeScript alinhados às entidades do domínio e implementação das páginas solicitadas.',
           hasImagePrompts
-            ? '4. SVGs inline limpos + seção final em inglês com prompts de imagem (Imagen / Midjourney) para os assets marcados.'
-            : '4. SVGs inline limpos na paleta do projeto.'
+            ? '4. Assets visuais conforme as diretrizes + seção final em inglês com prompts de imagem (Imagen / Midjourney) para os assets marcados.'
+            : '4. Assets visuais conforme as diretrizes.'
         );
         break;
       case 'Geração em Cadeia (Dividir em 3 prompts sequenciais numerados)':
@@ -652,7 +662,7 @@ function buildSections(
             : '- **Prompt 2/3 — Design System & Frontend Integrado:** tokens visuais, layout, componentes e telas conectadas aos contratos JSON definidos no Prompt 1.',
           isApiOnly
             ? '- **Prompt 3/3 — Testes, Observabilidade & Entrega:** testes automatizados, observabilidade, containerização e CI/CD conforme configurado.'
-            : '- **Prompt 3/3 — Acabamento Visual, SVGs Inline, Testes & Prompts de Imagem (Imagen/Midjourney):** polimento de UX, empty states em SVG, testes automatizados e prompts em inglês para geração dos assets.'
+            : `- **Prompt 3/3 — Acabamento Visual & Testes:** polimento de UX, empty states, testes automatizados${hasImagePrompts ? ' e prompts em inglês (Imagen/Midjourney) para geração dos assets' : ''}.`
         );
         break;
     }
@@ -683,7 +693,8 @@ function buildSectionsEn(
   const basePackage = slugifyPackage(effectiveProjectName);
   const { isApiOnly, isMongo, java: effectiveJava, boot: effectiveBoot } = facts;
   const isDarkTheme = isDarkHex(config.backgroundColor);
-  const hasImagePrompts = facts.includeAssets && config.requiredAssets.length > 0;
+  const assetRules = resolveAssetRules(config);
+  const hasImagePrompts = facts.includeAssets && assetRules.imagePrompts;
 
   const roleLines: string[] = [
     'Act as a Principal Software Architect (Staff Full-Stack Engineer) and Design Systems Specialist with deep mastery of modern Java/Spring Boot, scalable frontend engineering, and high-craft UI/UX.',
@@ -1047,9 +1058,7 @@ function buildSectionsEn(
 
   const assetsLines: string[] = [
     `- **Image Art Direction:** ${translateOption(config.imageStyle, 'en')} (*${getImageStyleEnglish(config.imageStyle)}*).`,
-    '- **Icon Library (Mandatory):** Exclusively use `lucide-react` for all UI icons, with consistent `strokeWidth={1.75}` and optical alignment.',
-    `- **Palette-Matched Inline SVGs:** For logos, brand marks, and Empty State illustrations, generate **clean, optimized, self-contained inline SVG code**, strictly using the project palette (\`${config.primaryColor}\`, \`${config.cardColor}\`, \`${config.backgroundColor}\`) with no broken external file dependencies.`,
-    '- **Sample Photography:** Whenever realistic photos are needed in cards, banners, or avatars in code, use **real, working Unsplash URLs** (`https://images.unsplash.com/photo-...` with `?auto=format&fit=crop&w=...&q=80`), never fake URLs or `placeholder.com`.',
+    ...assetRuleLines(config, assetRules, 'en'),
   ];
 
   if (config.requiredAssets.length > 0) {
@@ -1059,12 +1068,14 @@ function buildSectionsEn(
         `  - **${translateOption(asset, 'en')}** — ${describeAssetForEnglishPrompt(asset)}`
       );
     });
-    assetsLines.push(
-      `- **Dedicated Final Image Prompts Section (Mandatory):** At the end of your response, include a dedicated section titled \`## Ready-to-Use Image Generation Prompts (Imagen / Midjourney)\` containing, for EACH of the ${config.requiredAssets.length} assets listed above, a complete **English** prompt ready to copy and paste into **Google Imagen 3** and **Midjourney v6** (specifying composition, *${getImageStyleEnglish(config.imageStyle)}* style, harmonious palette with \`${config.primaryColor}\` and \`${config.backgroundColor}\`, lighting, \`--ar\` aspect ratio, and negative guidelines such as *no text, no watermark, clean composition*).`
-    );
+    if (assetRules.imagePrompts) {
+      assetsLines.push(
+        `- **Dedicated Final Image Prompts Section (Mandatory):** At the end of your response, include a dedicated section titled \`## Ready-to-Use Image Generation Prompts (Imagen / Midjourney)\` containing, for EACH of the ${config.requiredAssets.length} assets listed above, a complete **English** prompt ready to copy and paste into **Google Imagen 3** and **Midjourney v6** (specifying composition, *${getImageStyleEnglish(config.imageStyle)}* style, harmonious palette with \`${config.primaryColor}\` and \`${config.backgroundColor}\`, lighting, \`--ar\` aspect ratio, and negative guidelines such as *no text, no watermark, clean composition*).`
+      );
+    }
   } else {
     assetsLines.push(
-      '- **Visual Assets:** No extra illustrative assets selected; focus on `lucide-react` iconography and clean typographic micro-interactions.'
+      '- **Visual Assets:** No extra illustrative assets selected; focus on iconography and clean typographic micro-interactions.'
     );
   }
 
@@ -1104,14 +1115,22 @@ function buildSectionsEn(
       'Deliver EXCLUSIVELY the **Design System & Frontend Layer**:',
       '1. Design Tokens configuration (Tailwind config / CSS variables) reflecting the exact chosen colors, font, and border radii.',
       `2. Complete Layout Shell (\`${translateOption(config.layoutStyle, 'en')}\`) with working navigation.`,
-      '3. Reusable components, typed HTTP client to consume the Spring Boot API, and implementation of the selected screens with inline SVGs and `lucide-react` icons.'
+      '3. Reusable components, typed HTTP client to consume the Spring Boot API, and implementation of the selected screens, following the icon and asset guidelines.'
     );
   } else if (ollamaMode === 'Camada 3: Assets & Prompts de Imagem') {
     deliveryLines.push(
       'Deliver EXCLUSIVELY the **Visual Assets & Image Prompts Layer**:',
-      '1. Production-ready inline SVG code (Minimalist logo and Empty State illustrations) in the exact project palette.',
-      '2. Curated map of real Unsplash URLs for domain cards/banners/avatars.',
-      '3. Complete English section with optimized prompts for **Google Imagen 3** and **Midjourney v6** covering all selected assets.'
+      ...numbered([
+        assetRules.inlineSvg
+          ? 'Production-ready inline SVG code (Minimalist logo and Empty State illustrations) in the exact project palette.'
+          : 'List of expected logo and illustration files in `public/images/`, with dimensions and `alt` text.',
+        assetRules.photos === 'Unsplash' &&
+          'Curated map of real Unsplash URLs for domain cards/banners/avatars.',
+        assetRules.photos === 'Arquivos locais' &&
+          'List of expected photos in `public/images/`, with dimensions and `alt` text.',
+        assetRules.imagePrompts &&
+          'Complete English section with optimized prompts for **Google Imagen 3** and **Midjourney v6** covering all selected assets.',
+      ])
     );
   } else {
     switch (config.deliveryScope) {
@@ -1122,7 +1141,7 @@ function buildSectionsEn(
           '2. **Complete Spring Boot Backend:** build file, `application.yml`, migrations, entities, DTOs, services/use cases, controllers, security, and global error handling.',
           isApiOnly
             ? '3. **OpenAPI 3 Contract & HTTP Test Collection** covering all flows.'
-            : '3. **Complete Design System & Frontend:** theme tokens, layout shell, core components, requested pages/flows, typed API integration, and inline SVGs.',
+            : '3. **Complete Design System & Frontend:** theme tokens, layout shell, core components, requested pages/flows, typed API integration, and visual assets per the guidelines.',
           ...(hasImagePrompts
             ? [
                 '4. **Ready-to-Use Image Generation Prompts (Imagen / Midjourney):** dedicated English section for all selected assets.',
@@ -1147,8 +1166,8 @@ function buildSectionsEn(
           `2. Responsive layout shell (\`${translateOption(config.layoutStyle, 'en')}\`).`,
           '3. Reusable base components, TypeScript types aligned with domain entities, and implementation of requested pages.',
           hasImagePrompts
-            ? '4. Clean inline SVGs + final English section with image prompts (Imagen / Midjourney) for selected assets.'
-            : '4. Clean inline SVGs in the project palette.'
+            ? '4. Visual assets per the guidelines + final English section with image prompts (Imagen / Midjourney) for selected assets.'
+            : '4. Visual assets per the guidelines.'
         );
         break;
       case 'Geração em Cadeia (Dividir em 3 prompts sequenciais numerados)':
@@ -1160,7 +1179,7 @@ function buildSectionsEn(
             : '- **Prompt 2/3 — Design System & Integrated Frontend:** visual tokens, layout, components, and screens wired to the JSON contracts defined in Prompt 1.',
           isApiOnly
             ? '- **Prompt 3/3 — Tests, Observability & Delivery:** automated tests, observability, containerization, and CI/CD as configured.'
-            : '- **Prompt 3/3 — Visual Polish, Inline SVGs, Tests & Image Prompts (Imagen/Midjourney):** UX polish, SVG empty states, automated tests, and English prompts for asset generation.'
+            : `- **Prompt 3/3 — Visual Polish & Tests:** UX polish, empty states, automated tests${hasImagePrompts ? ', and English prompts (Imagen/Midjourney) for asset generation' : ''}.`
         );
         break;
     }
@@ -1178,10 +1197,11 @@ function buildSectionsEn(
   };
 }
 
-function toAngularIcons(section: string): string {
-  return section
-    .replaceAll('lucide-react', 'lucide-angular')
-    .replaceAll('strokeWidth={1.75}', '[strokeWidth]="1.75"');
+/** Numbers the items that apply, skipping the ones switched off. */
+function numbered(items: (string | false)[]): string[] {
+  return items
+    .filter((item): item is string => item !== false)
+    .map((item, i) => `${i + 1}. ${item}`);
 }
 
 export function buildPrompt(
@@ -1194,12 +1214,6 @@ export function buildPrompt(
   const { includeBackend, includeFrontend, includeAssets } = facts;
   const includeScreens = includeFrontend || includeBackend;
   const s = buildSections(config, facts, ollamaMode, language);
-  if (facts.isAngular) {
-    s.frontendSection = toAngularIcons(s.frontendSection);
-    s.assetsSection = toAngularIcons(s.assetsSection);
-    s.deliverySection = toAngularIcons(s.deliverySection);
-  }
-
   if (format === 'xml') {
     const blocks: string[] = [
       `<springcake_blueprint version="1.0">`,

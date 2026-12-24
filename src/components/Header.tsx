@@ -92,8 +92,8 @@ export function Header({ ollama }: HeaderProps) {
       if (imported.ignored.length > 0) {
         window.alert(
           (en
-            ? 'Imported. These fields were missing or invalid and use defaults or only their valid values: '
-            : 'Importado. Estes campos estavam ausentes ou inválidos e usam o padrão ou só os valores válidos: ') +
+            ? 'Imported. These fields had invalid values and use defaults or only their valid items: '
+            : 'Importado. Estes campos tinham valores inválidos e usam o padrão ou só os itens válidos: ') +
             imported.ignored.join(', ')
         );
       }

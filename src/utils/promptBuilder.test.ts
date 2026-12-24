@@ -38,7 +38,7 @@ describe.each(['pt', 'en'] as const)('buildPrompt (%s)', (lang) => {
 
   it('never points Angular projects to React libraries', () => {
     const prompt = build({ frontendFramework: 'Angular' }, lang);
-    expect(prompt).toContain('lucide-angular');
+    expect(prompt).toContain('@lucide/angular');
     expect(prompt).not.toMatch(/lucide-react|Radix|strokeWidth=\{/);
   });
 
@@ -82,5 +82,45 @@ describe.each(['pt', 'en'] as const)('buildPrompt (%s)', (lang) => {
     const prompt = build({ deliveryScope: BACKEND_ONLY }, lang, 'markdown');
     const steps = [...prompt.matchAll(/^## (\d+)\./gm)].map((m) => Number(m[1]));
     expect(steps).toEqual(steps.map((_, i) => i + 1));
+  });
+
+  it('ignores manual asset choices in automatic mode', () => {
+    const manualChoices = {
+      iconLibrary: 'Tabler',
+      photoSource: 'Sem fotos',
+      useInlineSvg: false,
+      useImagePrompts: false,
+      customAssetRules: 'RULE-X',
+    } as const;
+    expect(build(manualChoices, lang)).toBe(build({}, lang));
+    // Switching to manual starts from the same rules
+    expect(build({ assetRulesMode: 'Manual' }, lang)).toBe(build({}, lang));
+  });
+
+  it('applies manual asset choices in every scope and execution mode', () => {
+    const config: SpringCakeConfig = {
+      ...DEFAULT_CONFIG,
+      assetRulesMode: 'Manual',
+      iconLibrary: 'Phosphor',
+      photoSource: 'Arquivos locais',
+      useInlineSvg: false,
+      useImagePrompts: false,
+      customAssetRules: 'RULE-X',
+    };
+    const prompts = [
+      ...DELIVERY_SCOPES.filter((s) => s.value !== BACKEND_ONLY).map((s) =>
+        buildPrompt({ ...config, deliveryScope: s.value }, 'xml', undefined, lang)
+      ),
+      buildPrompt(config, 'xml', 'Camada 2: Design & Frontend', lang),
+      buildPrompt(config, 'xml', 'Camada 3: Assets & Prompts de Imagem', lang),
+    ];
+    for (const prompt of prompts) {
+      expect(prompt).toContain('@phosphor-icons/react');
+      expect(prompt).toContain('RULE-X');
+      expect(prompt).not.toMatch(/lucide|Unsplash|Midjourney|inline SVG|SVGs? inline/i);
+    }
+    expect(build({ ...config, frontendFramework: 'Angular' }, lang)).toContain(
+      '@ng-icons/phosphor-icons'
+    );
   });
 });

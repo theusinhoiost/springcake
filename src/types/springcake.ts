@@ -63,6 +63,15 @@ export type ImageVisualStyle =
   | 'Vetores Flat Geométricos'
   | 'Gradientes Abstratos';
 
+export type AssetRulesMode = 'Automático' | 'Manual';
+export type IconLibrary =
+  | 'Lucide'
+  | 'Heroicons'
+  | 'Phosphor'
+  | 'Tabler'
+  | 'IA escolhe';
+export type PhotoSource = 'Unsplash' | 'Arquivos locais' | 'Sem fotos';
+
 export type AssetOption =
   | 'Logo SVG Minimalista'
   | 'Hero Banner da Landing/Home'
@@ -154,6 +163,13 @@ export interface SpringCakeConfig {
   // Camada 4: Decoração (Assets & Imagens)
   imageStyle: ImageVisualStyle;
   requiredAssets: AssetOption[];
+  assetRulesMode: AssetRulesMode;
+  // Only applied when assetRulesMode is 'Manual'
+  iconLibrary: IconLibrary;
+  useInlineSvg: boolean;
+  photoSource: PhotoSource;
+  useImagePrompts: boolean;
+  customAssetRules: string;
 
   // Camada 5: Fatias (Telas & Fluxos)
   standardPages: StandardPage[];
