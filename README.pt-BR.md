@@ -25,7 +25,7 @@ O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** 
 
 | Camada | Foco | O que você configura |
 | :--- | :--- | :--- |
-| **1. Base & Stack** | Engenharia Backend, DevOps & Frontend | Java (`17`, `21` ou versão customizada), Spring Boot (`3.3`, `3.4` ou customizada), Maven/Gradle (+ versão opcional), Banco (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Arquitetura (`Tradicional`, `Hexagonal`, `Clean`), ACID & Níveis de Isolamento (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Tratamento de Erros (`ProblemDetail RFC 7807`), Testes (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observabilidade (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose e Frontend (`Next.js`, `React + Vite`, `Angular` ou `Apenas API`). |
+| **1. Base & Stack** | Engenharia Backend, DevOps & Frontend | Java (`17`, `21`, `25` ou versão customizada), Spring Boot (`3.5`, `4.1`, `4.2` ou customizada), Maven/Gradle (+ versão opcional), Banco (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Arquitetura (`Tradicional`, `Hexagonal`, `Clean`), ACID & Níveis de Isolamento (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Tratamento de Erros (`ProblemDetail RFC 7807`), Testes (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observabilidade (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose e Frontend (`Next.js`, `React + Vite`, `Angular` ou `Apenas API`). |
 | **2. Recheio** | Domínio & Entidades | Botão **"Sugerir Entidades com IA"** (usa o modelo local mais leve no Ollama), editor dinâmico de Entidades (nome, campos tipados, relacionamentos), Regras de Negócio Críticas e Autenticação (`JWT Stateless`, `OAuth2 / Keycloak`, `Nenhuma`). |
 | **3. Cobertura** | Identidade Visual & Design System | 4 presets de 1 clique (*Linear Dark*, *Fintech Clean*, *SaaS Warm*, *Dev Terminal*), color pickers + hex (primária, fundo, superfície), tipografia, raios de borda (`12px`, `6px`, `0px`) e layout (`Sidebar Fixa + Header` ou `Top Navbar Minimalista`). |
 | **4. Decoração** | Imagens & Assets Visuais | Direção de arte (*3D Minimalista*, *Fotografia Real*, *Vetores Flat*, *Gradientes Abstratos*), seleção de assets (`Logo SVG`, `Hero Banner`, `Empty States`, `Avatares`, `Cards`) + injeção automática de regras (`lucide-react`, SVGs inline na paleta, URLs reais do Unsplash e seção final dedicada com prompts em inglês para **Imagen / Midjourney**). |
@@ -66,40 +66,34 @@ npm run dev
 
 Acesse em `http://localhost:5173`.
 
-### 2. Conectando ao Ollama Local (CORS)
+### 2. Conectando ao Ollama Local
 
-Como o SpringCake roda no navegador, o Ollama precisa permitir requisições da origem local (`OLLAMA_ORIGINS="*"`).
+O Ollama já aceita requisições de `localhost`; localmente basta que ele esteja rodando:
 
-**Linux / macOS (terminal):**
 ```bash
-OLLAMA_ORIGINS="*" ollama serve
-```
-
-**Linux (systemd):**
-```bash
-sudo systemctl edit ollama
-```
-Adicione:
-```ini
-[Service]
-Environment="OLLAMA_ORIGINS=*"
-```
-E reinicie o serviço:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart ollama
-```
-
-**Windows (PowerShell):**
-```powershell
-$env:OLLAMA_ORIGINS="*"
 ollama serve
 ```
+
+Se você hospedar o SpringCake em outro domínio, libere **apenas essa origem** (evite `*`, que permite a qualquer site visitado usar o seu Ollama):
+
+```bash
+OLLAMA_ORIGINS="https://seu-dominio.com" ollama serve
+```
+
+Com systemd, rode `sudo systemctl edit ollama`, adicione `Environment="OLLAMA_ORIGINS=https://seu-dominio.com"` em `[Service]` e reinicie o serviço.
+
+O SpringCake define a janela de contexto (`num_ctx`) a cada execução para caber prompt e resposta. Janelas maiores usam mais memória.
 
 Modelos sugeridos para uma ótima experiência:
 ```bash
 ollama pull qwen3-coder:30b   # Geração de código / arquitetura
 ollama pull qwen3:8b          # Sugestão rápida de entidades com thinking
+```
+
+### 3. Testes
+
+```bash
+npm test
 ```
 
 ---

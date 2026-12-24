@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { AlertTriangle, Check } from 'lucide-react';
 import { DELIVERY_SCOPES } from '../../constants/presets';
 import { getDeliveryScopeText } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
@@ -10,6 +10,10 @@ export function Layer6Scope() {
   const language = useSpringCakeStore((s) => s.language);
   const en = language === 'en';
 
+  const conflictingScope =
+    config.frontendFramework === 'Nenhum (Apenas API)' &&
+    config.deliveryScope.startsWith('Apenas Frontend');
+
   return (
     <div className="space-y-4">
       <SectionCard
@@ -20,6 +24,17 @@ export function Layer6Scope() {
             : 'Escolha exatamente o que a IA deve entregar ao receber o prompt gerado.'
         }
       >
+        {conflictingScope && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {en
+              ? 'Layer 1 is set to API Only, which conflicts with a frontend-only delivery. Choose a frontend framework or another scope.'
+              : 'A Camada 1 está em Apenas API, o que conflita com uma entrega só de frontend. Escolha um framework de frontend ou outro escopo.'}
+          </div>
+        )}
         <div className="space-y-2.5">
           {DELIVERY_SCOPES.map((item) => {
             const active = config.deliveryScope === item.value;

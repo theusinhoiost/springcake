@@ -117,7 +117,7 @@ export function Layer3DesignSystem() {
                 onChange={(e) =>
                   updateConfig('primaryColor', e.target.value.toUpperCase())
                 }
-                aria-label="Selecionar cor primária"
+                aria-label={en ? 'Select primary color' : 'Selecionar cor primária'}
                 className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-zinc-200 bg-white p-1 dark:border-[#27272A] dark:bg-[#09090B]"
               />
               <input
@@ -146,7 +146,7 @@ export function Layer3DesignSystem() {
                 onChange={(e) =>
                   updateConfig('backgroundColor', e.target.value.toUpperCase())
                 }
-                aria-label="Selecionar cor de fundo"
+                aria-label={en ? 'Select background color' : 'Selecionar cor de fundo'}
                 className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-zinc-200 bg-white p-1 dark:border-[#27272A] dark:bg-[#09090B]"
               />
               <input
@@ -176,7 +176,7 @@ export function Layer3DesignSystem() {
                 onChange={(e) =>
                   updateConfig('cardColor', e.target.value.toUpperCase())
                 }
-                aria-label="Selecionar cor do card"
+                aria-label={en ? 'Select card color' : 'Selecionar cor do card'}
                 className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-zinc-200 bg-white p-1 dark:border-[#27272A] dark:bg-[#09090B]"
               />
               <input

@@ -12,8 +12,8 @@ import {
   ToggleSwitch,
 } from '../ui/FormControls';
 
-const JAVA_PRESETS = ['17', '21'] as const;
-const BOOT_PRESETS = ['3.3', '3.4'] as const;
+const JAVA_PRESETS = ['17', '21', '25'] as const;
+const BOOT_PRESETS = ['3.5', '4.1', '4.2'] as const;
 
 export function Layer1BaseStack() {
   const config = useSpringCakeStore((s) => s.config);
@@ -109,7 +109,7 @@ export function Layer1BaseStack() {
           {/* Versão Java + Outra */}
           <div>
             <FieldLabel label={en ? 'Java Version' : 'Versão Java'} />
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {JAVA_PRESETS.map((preset) => {
                 const active = !isJavaCustom && config.javaVersion === preset;
                 return (
@@ -148,7 +148,7 @@ export function Layer1BaseStack() {
                   type="text"
                   value={config.javaVersion}
                   onChange={(e) => updateConfig('javaVersion', e.target.value)}
-                  placeholder={en ? 'e.g. 23, 24, 25, 11...' : 'Ex.: 23, 24, 25, 11...'}
+                  placeholder={en ? 'e.g. 11, 24, 26...' : 'Ex.: 11, 24, 26...'}
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
                 <p className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90">
@@ -164,7 +164,7 @@ export function Layer1BaseStack() {
           {/* Spring Boot + Outra */}
           <div>
             <FieldLabel label="Spring Boot" />
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {BOOT_PRESETS.map((preset) => {
                 const active =
                   !isBootCustom && config.springBootVersion === preset;
@@ -208,8 +208,8 @@ export function Layer1BaseStack() {
                   }
                   placeholder={
                     en
-                      ? 'e.g. 3.5.0, 4.0.0-M1, 2.7.18...'
-                      : 'Ex.: 3.5.0, 4.0.0-M1, 2.7.18...'
+                      ? 'e.g. 3.4.13, 4.0.11, 2.7.18...'
+                      : 'Ex.: 3.4.13, 4.0.11, 2.7.18...'
                   }
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
@@ -366,7 +366,11 @@ export function Layer1BaseStack() {
                 : 'Nível de Isolamento Transacional (ACID)'
             }
             hint={
-              en
+              config.database === 'MongoDB'
+                ? en
+                  ? 'Not applicable to MongoDB'
+                  : 'Não se aplica ao MongoDB'
+                : en
                 ? 'Sets Isolation.* on critical operations'
                 : 'Define Isolation.* em operações críticas'
             }

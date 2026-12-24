@@ -25,7 +25,7 @@ Writing generic prompts to generate Full-Stack systems often leads to inconsiste
 
 | Layer | Focus | What you configure |
 | :--- | :--- | :--- |
-| **1. Base & Stack** | Backend Engineering, DevOps & Frontend | Java (`17`, `21`, or custom version), Spring Boot (`3.3`, `3.4`, or custom), Maven/Gradle (+ optional version), Database (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Architecture (`Traditional`, `Hexagonal`, `Clean`), ACID & Isolation Levels (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Error Handling (`ProblemDetail RFC 7807`), Testing (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observability (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose, and Frontend (`Next.js`, `React + Vite`, `Angular`, or `API Only`). |
+| **1. Base & Stack** | Backend Engineering, DevOps & Frontend | Java (`17`, `21`, `25`, or custom version), Spring Boot (`3.5`, `4.1`, `4.2`, or custom), Maven/Gradle (+ optional version), Database (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Architecture (`Traditional`, `Hexagonal`, `Clean`), ACID & Isolation Levels (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Error Handling (`ProblemDetail RFC 7807`), Testing (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observability (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose, and Frontend (`Next.js`, `React + Vite`, `Angular`, or `API Only`). |
 | **2. Filling** | Domain & Entities | **"Suggest Entities with AI"** button (uses the lightest local model in Ollama), dynamic Entity editor (name, typed fields, relationships), Critical Business Rules, and Authentication (`JWT Stateless`, `OAuth2 / Keycloak`, `None`). |
 | **3. Frosting** | Visual Identity & Design System | 4 one-click presets (*Linear Dark*, *Fintech Clean*, *SaaS Warm*, *Dev Terminal*), color pickers + hex (primary, background, surface), typography, border radius (`12px`, `6px`, `0px`), and layout (`Fixed Sidebar + Header` or `Minimal Top Navbar`). |
 | **4. Decoration** | Images & Visual Assets | Art direction (*Minimalist 3D*, *Real Photography*, *Flat Vectors*, *Abstract Gradients*), asset selection (`SVG Logo`, `Hero Banner`, `Empty States`, `Avatars`, `Cards`) + automatic rule injection (`lucide-react`, palette-matched inline SVGs, real Unsplash URLs, and a dedicated final section with English prompts for **Imagen / Midjourney**). |
@@ -66,40 +66,34 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-### 2. Connecting to Local Ollama (CORS)
+### 2. Connecting to Local Ollama
 
-Since SpringCake runs in the browser, Ollama needs to allow requests from your local origin (`OLLAMA_ORIGINS="*"`).
+Ollama already accepts requests from `localhost`, so locally you only need it running:
 
-**Linux / macOS (terminal):**
 ```bash
-OLLAMA_ORIGINS="*" ollama serve
-```
-
-**Linux (systemd):**
-```bash
-sudo systemctl edit ollama
-```
-Add:
-```ini
-[Service]
-Environment="OLLAMA_ORIGINS=*"
-```
-And restart the service:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart ollama
-```
-
-**Windows (PowerShell):**
-```powershell
-$env:OLLAMA_ORIGINS="*"
 ollama serve
 ```
+
+If you host SpringCake on another domain, allow **only that origin** (avoid `*`, which lets any website you visit use your Ollama):
+
+```bash
+OLLAMA_ORIGINS="https://your-domain.com" ollama serve
+```
+
+With systemd, run `sudo systemctl edit ollama`, add `Environment="OLLAMA_ORIGINS=https://your-domain.com"` under `[Service]`, and restart the service.
+
+SpringCake sets the context window (`num_ctx`) on each run so the prompt and answer fit. Larger windows use more memory.
 
 Suggested models for a great experience:
 ```bash
 ollama pull qwen3-coder:30b   # Code / architecture generation
 ollama pull qwen3:8b          # Fast entity suggestions with thinking
+```
+
+### 3. Tests
+
+```bash
+npm test
 ```
 
 ---

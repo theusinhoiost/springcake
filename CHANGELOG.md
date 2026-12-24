@@ -5,6 +5,30 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- Presets de Java `25` e Spring Boot `3.5`, `4.1` e `4.2`, com convenções próprias da linha 4.x (starters modulares, Jackson 3, `@MockitoBean`).
+- Testes automatizados com Vitest (`npm test`).
+- Confirmação antes de "Limpar" ou "Carregar Exemplo" substituir dados preenchidos.
+- Aviso quando a resposta do Ollama é cortada por falta de contexto e quando o escopo conflita com o modo Apenas API.
+
+### Alterado
+- Spring Boot padrão passa de `3.4` (suporte OSS encerrado em 2025-12-31) para `4.1`; `3.3` e `3.4` seguem disponíveis em "Outra".
+- "Sugerir Entidades com IA" acrescenta às entidades existentes em vez de substituí-las.
+
+### Corrigido
+- **Contexto do Ollama:** `num_ctx` agora é dimensionado por execução; antes o prompt podia ocupar quase toda a janela padrão de 4096 tokens.
+- **Escopo de entrega:** "Apenas Backend" e "Apenas Frontend" não incluem mais seções fora do escopo; o modo Apenas API não pede mais ícones e imagens.
+- **Prompts incoerentes:** Angular recebia `lucide-react`/Radix, MongoDB recebia isolamento SQL e `@DataJpaTest`, H2 recebia um `H2Container` inexistente e Spring Boot 2.x recebia `ProblemDetail` e Virtual Threads.
+- **Seleção de modelo:** modelos `13b`/`14b` não são mais tratados como leves; modelos de embedding e cloud não são escolhidos automaticamente.
+- Trocar de modelo não consulta mais o Ollama novamente, e a rolagem não é mais forçada ao fim durante o streaming.
+- Mensagens de erro e sugestão de entidades respeitam o idioma escolhido.
+- Versão exibida no app e no prompt vem do `package.json`.
+
+### Segurança
+- O app não recomenda mais `OLLAMA_ORIGINS="*"`: `localhost` já é aceito por padrão, e outros domínios devem ser liberados individualmente.
+
 ## [1.2.1] - 2026-12-13
 
 ### Corrigido

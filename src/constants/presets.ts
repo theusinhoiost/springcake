@@ -120,7 +120,7 @@ export const DEFAULT_CONFIG: SpringCakeConfig = {
   projectName: '',
   projectDescription: '',
   javaVersion: '21',
-  springBootVersion: '3.4',
+  springBootVersion: '4.1',
   buildTool: 'Maven',
   buildToolVersion: '',
   database: 'PostgreSQL',
@@ -177,7 +177,7 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
   projectDescription:
     'Plataforma de e-commerce B2C headless de alta performance para curadoria de eletrônicos e acessórios minimalistas, com gestão de estoque em tempo real, checkout transparente e painel administrativo com KPIs financeiros.',
   javaVersion: '21',
-  springBootVersion: '3.4',
+  springBootVersion: '4.1',
   buildTool: 'Maven',
   buildToolVersion: '',
   database: 'PostgreSQL',

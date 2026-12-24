@@ -20,11 +20,13 @@ import { OLLAMA_EXECUTION_MODES } from '../../constants/presets';
 import { translateOption } from '../../i18n/translations';
 import {
   formatModelSize,
+  ollamaServeCommand,
   streamOllamaGenerate,
   type ThinkMode,
 } from '../../services/ollamaService';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import { buildPrompt, estimatePromptStats } from '../../utils/promptBuilder';
+import { useStickToBottom } from '../../hooks/useStickToBottom';
 import type { OllamaStatusState } from '../../hooks/useOllamaStatus';
 import type { OllamaExecutionMode } from '../../types/springcake';
 
@@ -68,8 +70,14 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
   const isStreaming = streamPhase !== 'idle';
 
   const abortRef = useRef<AbortController | null>(null);
-  const streamEndRef = useRef<HTMLDivElement>(null);
-  const thinkingEndRef = useRef<HTMLDivElement>(null);
+  const consoleScroll = useStickToBottom(
+    streamOutput,
+    streamPhase === 'generating'
+  );
+  const thinkingScroll = useStickToBottom(
+    thinkingOutput,
+    streamPhase === 'thinking' && thinkingOpen
+  );
   const thinkingStartedAtRef = useRef<number | null>(null);
   const thinkingFinishedRef = useRef<boolean>(false);
 
@@ -82,18 +90,6 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
     () => estimatePromptStats(generatedPrompt),
     [generatedPrompt]
   );
-
-  useEffect(() => {
-    if (streamPhase === 'thinking' && thinkingOpen && thinkingEndRef.current) {
-      thinkingEndRef.current.scrollIntoView({ behavior: 'auto', block: 'end' });
-    }
-  }, [thinkingOutput, streamPhase, thinkingOpen]);
-
-  useEffect(() => {
-    if (streamPhase === 'generating' && streamEndRef.current) {
-      streamEndRef.current.scrollIntoView({ behavior: 'auto', block: 'end' });
-    }
-  }, [streamOutput, streamPhase]);
 
   useEffect(() => {
     return () => {
@@ -156,8 +152,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
     if (ollama.status !== 'online') {
       setStreamError(
         en
-          ? 'Local Ollama is offline. Start the service with OLLAMA_ORIGINS="*" ollama serve and click refresh.'
-          : 'Ollama local está offline. Inicie o serviço com OLLAMA_ORIGINS="*" ollama serve e clique em atualizar.'
+          ? `Local Ollama is offline. Start it with "${ollamaServeCommand()}" and click refresh.`
+          : `Ollama local está offline. Inicie com "${ollamaServeCommand()}" e clique em atualizar.`
       );
       return;
     }
@@ -188,6 +184,8 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
     setStreamPhase('loading');
     thinkingStartedAtRef.current = null;
     thinkingFinishedRef.current = false;
+    consoleScroll.reset();
+    thinkingScroll.reset();
 
     const startedAt = performance.now();
 
@@ -196,6 +194,7 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
         model: activeModel,
         prompt: scopedPrompt,
         thinkMode,
+        language,
         signal: controller.signal,
         onThinking: (thinkChunk) => {
           if (thinkingStartedAtRef.current === null) {
@@ -244,6 +243,14 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
           en
             ? `Completed in ${elapsedSec}s · ${activeModel}`
             : `Concluído em ${elapsedSec}s · ${activeModel}`
+        );
+      }
+
+      if (summary.truncated) {
+        setStreamError(
+          en
+            ? 'The answer was cut off because it filled the context window. Try a per-layer Execution Mode.'
+            : 'A resposta foi cortada por preencher a janela de contexto. Tente um Modo de Execução por camada.'
         );
       }
     } catch (err) {
@@ -625,10 +632,10 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                   </div>
                   <p className="text-[11px] text-amber-800/90 dark:text-amber-200/80">
                     {en
-                      ? 'To run models locally from the browser, start Ollama with CORS enabled: '
-                      : 'Para executar modelos localmente a partir do navegador, inicie o Ollama liberando CORS: '}
+                      ? 'To run models locally from the browser, start Ollama with: '
+                      : 'Para executar modelos localmente a partir do navegador, inicie o Ollama com: '}
                     <code className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[#10B981] dark:bg-black/40">
-                      OLLAMA_ORIGINS=&quot;*&quot; ollama serve
+                      {ollamaServeCommand()}
                     </code>
                   </p>
                 </div>
@@ -644,7 +651,11 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
           </div>
 
           {/* Streaming Console (Thinking + Response) */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div
+            ref={consoleScroll.ref}
+            onScroll={consoleScroll.onScroll}
+            className="flex-1 space-y-3 overflow-y-auto p-4"
+          >
             {hasAnyConsoleContent ? (
               <>
                 {/* Live Thinking / Reasoning Accordion */}
@@ -694,14 +705,16 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                     </button>
 
                     {thinkingOpen && (
-                      <div className="max-h-64 overflow-y-auto border-t border-indigo-500/20 bg-white/80 px-3.5 py-3 dark:bg-[#09090B]/60">
+                      <div
+                        ref={thinkingScroll.ref}
+                        onScroll={thinkingScroll.onScroll}
+                        className="max-h-64 overflow-y-auto border-t border-indigo-500/20 bg-white/80 px-3.5 py-3 dark:bg-[#09090B]/60">
                         <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                           {thinkingOutput}
                           {streamPhase === 'thinking' && (
                             <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-[#6366F1] align-middle" />
                           )}
                         </pre>
-                        <div ref={thinkingEndRef} />
                       </div>
                     )}
                   </div>
@@ -732,7 +745,6 @@ export function OutputPanel({ ollama }: OutputPanelProps) {
                         <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-[#10B981] align-middle" />
                       )}
                     </pre>
-                    <div ref={streamEndRef} />
                   </div>
                 )}
               </>

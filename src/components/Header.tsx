@@ -9,9 +9,27 @@ import {
   Sun,
   Trash2,
 } from 'lucide-react';
-import { formatModelSize } from '../services/ollamaService';
+import { DEFAULT_CONFIG, ECOMMERCE_EXAMPLE_CONFIG } from '../constants/presets';
+import { formatModelSize, ollamaServeCommand } from '../services/ollamaService';
 import { useSpringCakeStore } from '../store/useSpringCakeStore';
 import type { OllamaStatusState } from '../hooks/useOllamaStatus';
+import type { SpringCakeConfig } from '../types/springcake';
+
+/** True when the config holds work that is neither the defaults nor the example. */
+function hasUserWork(config: SpringCakeConfig): boolean {
+  const fingerprint = (c: SpringCakeConfig) =>
+    JSON.stringify(
+      Object.entries({
+        ...c,
+        entities: c.entities.map((e) => [e.name, e.fields, e.relationships]),
+      }).sort(([a], [b]) => a.localeCompare(b))
+    );
+  const current = fingerprint(config);
+  return (
+    current !== fingerprint(DEFAULT_CONFIG) &&
+    current !== fingerprint(ECOMMERCE_EXAMPLE_CONFIG)
+  );
+}
 
 interface HeaderProps {
   ollama: OllamaStatusState;
@@ -27,6 +45,21 @@ export function Header({ ollama }: HeaderProps) {
   const language = useSpringCakeStore((s) => s.language);
   const toggleLanguage = useSpringCakeStore((s) => s.toggleLanguage);
   const en = language === 'en';
+
+  const replaceConfig = (action: () => void) => {
+    const { config } = useSpringCakeStore.getState();
+    if (
+      hasUserWork(config) &&
+      !window.confirm(
+        en
+          ? 'This will replace everything you filled in across all layers. Continue?'
+          : 'Isso vai substituir tudo o que você preencheu em todas as camadas. Continuar?'
+      )
+    ) {
+      return;
+    }
+    action();
+  };
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -59,7 +92,7 @@ export function Header({ ollama }: HeaderProps) {
             SpringCake
           </span>
           <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
-            v1.2
+            v{__APP_VERSION__}
           </span>
         </div>
         <span className="hidden text-xs text-zinc-500 lg:inline">
@@ -82,8 +115,8 @@ export function Header({ ollama }: HeaderProps) {
                     ? `Ollama Online (${ollama.models.length} models)`
                     : `Ollama Online (${ollama.models.length} modelos)`
                   : en
-                    ? 'Ollama Offline — Click for OLLAMA_ORIGINS="*" instructions'
-                    : 'Ollama Offline — Clique para ver instruções de OLLAMA_ORIGINS="*"'
+                    ? 'Ollama Offline — Click for instructions'
+                    : 'Ollama Offline — Clique para ver instruções'
               }
             >
               <span className="relative flex h-2 w-2">
@@ -201,21 +234,12 @@ export function Header({ ollama }: HeaderProps) {
                       http://localhost:11434
                     </code>
                     {en
-                      ? '), start the service allowing CORS with:'
-                      : '), inicie o serviço liberando CORS com:'}
+                      ? '), start the service with:'
+                      : '), inicie o serviço com:'}
                   </p>
                   <pre className="overflow-x-auto rounded-md border border-zinc-200 bg-zinc-950 p-2 font-mono text-[11px] text-[#10B981] dark:border-[#27272A] dark:bg-[#09090B]">
-                    OLLAMA_ORIGINS=&quot;*&quot; ollama serve
+                    {ollamaServeCommand()}
                   </pre>
-                  <p className="text-[11px] text-zinc-500">
-                    {en ? 'On Linux with systemd, set ' : 'No Linux com systemd, defina '}
-                    <code className="font-mono text-zinc-700 dark:text-zinc-300">
-                      Environment=&quot;OLLAMA_ORIGINS=*&quot;
-                    </code>{' '}
-                    {en
-                      ? 'in the service override and restart the daemon.'
-                      : 'no override do serviço e reinicie o daemon.'}
-                  </p>
                 </div>
               )}
             </div>
@@ -224,7 +248,7 @@ export function Header({ ollama }: HeaderProps) {
 
         <button
           type="button"
-          onClick={loadEcommerceExample}
+          onClick={() => replaceConfig(loadEcommerceExample)}
           className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-indigo-500/50 hover:bg-indigo-50 hover:text-indigo-700 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-200"
         >
           <ShoppingBag className="h-3.5 w-3.5 text-[#6366F1]" />
@@ -236,7 +260,7 @@ export function Header({ ollama }: HeaderProps) {
 
         <button
           type="button"
-          onClick={resetAll}
+          onClick={() => replaceConfig(resetAll)}
           className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:border-rose-500/40 hover:bg-rose-50 hover:text-rose-600 dark:border-[#27272A] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
           title={en ? 'Clear all layers' : 'Limpar todas as camadas'}
         >
