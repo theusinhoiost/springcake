@@ -8,7 +8,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Não lançado]
 
 ### Adicionado
-- **CI/CD com GitHub Actions:** testes, build e verificação do pacote em cada pull request, e release automática quando uma versão nova chega à `main`.
+- **CI/CD com GitHub Actions:** testes, build e verificação do pacote em cada pull request, e release automática quando uma versão nova chega à `prod`.
 
 ## [1.3.0] - 2026-12-24
 

@@ -1,9 +1,9 @@
 name: Release
 
-# Publishes a release when the version in package.json reaches main for the first time.
+# Publishes a release when the version in package.json reaches prod for the first time.
 on:
   push:
-    branches: [main]
+    branches: [prod]
 
 permissions:
   contents: read

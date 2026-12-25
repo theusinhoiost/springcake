@@ -151,15 +151,15 @@ src/
 
 ## 🌿 Branches
 
-- **`main` (production):** released code only; each version has a tag and a release with `springcake.zip`.
-- **`dev` (development):** receives new changes. Open pull requests against `dev`; on release, `dev` is merged into `main`.
+- **`prod` (production):** released code only; each version has a tag and a release with `springcake.zip`.
+- **`dev` (development):** receives new changes. Open pull requests against `dev`; on release, `dev` is merged into `prod`.
 
 ## 🔁 CI/CD
 
 - **CI** (push to `dev` and pull requests): tests, type-check, build, and a smoke test of `springcake.zip`.
-- **Release** (push to `main`): if the version in `package.json` has not been released yet, creates the tag and the release with `springcake.zip` and the notes from `CHANGELOG.md`.
+- **Release** (push to `prod`): if the version in `package.json` has not been released yet, creates the tag and the release with `springcake.zip` and the notes from `CHANGELOG.md`.
 
-To release: on `dev`, run `npm version <version> --no-git-tag-version`, move the `[Não lançado]` items to `## [<version>] - <date>` in `CHANGELOG.md`, and open a pull request to `main`.
+To release: on `dev`, run `npm version <version> --no-git-tag-version`, move the `[Não lançado]` items to `## [<version>] - <date>` in `CHANGELOG.md`, and open a pull request to `prod`.
 
 ## 📋 Changelog
 
