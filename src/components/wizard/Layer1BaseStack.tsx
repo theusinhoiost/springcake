@@ -3,6 +3,9 @@ import { AlertTriangle } from 'lucide-react';
 import { TESTING_STRATEGIES } from '../../constants/presets';
 import { translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
+import { stylingLabel } from '../../utils/frontendRules';
+import { resolveCoordinates } from '../../utils/initializr';
+import { DependencyPicker } from './DependencyPicker';
 import {
   CheckboxCard,
   FieldLabel,
@@ -12,8 +15,8 @@ import {
   ToggleSwitch,
 } from '../ui/FormControls';
 
-const JAVA_PRESETS = ['17', '21'] as const;
-const BOOT_PRESETS = ['3.3', '3.4'] as const;
+const JAVA_PRESETS = ['17', '21', '25'] as const;
+const BOOT_PRESETS = ['3.5', '4.1', '4.2'] as const;
 
 export function Layer1BaseStack() {
   const config = useSpringCakeStore((s) => s.config);
@@ -44,7 +47,14 @@ export function Layer1BaseStack() {
       config.springBootVersion as (typeof BOOT_PRESETS)[number]
     );
 
+  const derived = resolveCoordinates({
+    ...config,
+    artifactId: '',
+    packageName: '',
+  });
+
   const isApiOnly = config.frontendFramework === 'Nenhum (Apenas API)';
+  const isReact = !isApiOnly && config.frontendFramework !== 'Angular';
 
   return (
     <div className="space-y-4">
@@ -95,6 +105,102 @@ export function Layer1BaseStack() {
             className={`${inputClassName} resize-none leading-relaxed`}
           />
         </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {(
+            [
+              ['groupId', 'Group', 'com.app'],
+              ['artifactId', 'Artifact', derived.artifactId],
+              ['packageName', en ? 'Package' : 'Pacote', derived.packageName],
+            ] as const
+          ).map(([key, label, placeholder]) => (
+            <div key={key}>
+              <FieldLabel
+                htmlFor={key}
+                label={label}
+                hint={
+                  config[key].trim() ? undefined : en ? 'Automatic' : 'Automático'
+                }
+              />
+              <input
+                id={key}
+                type="text"
+                spellCheck={false}
+                value={config[key]}
+                onChange={(e) => updateConfig(key, e.target.value)}
+                placeholder={placeholder}
+                className={`${inputClassName} font-mono text-[11px]`}
+              />
+            </div>
+          ))}
+          <div>
+            <FieldLabel label={en ? 'Packaging' : 'Empacotamento'} />
+            <SegmentedControl
+              options={['Jar', 'War'] as const}
+              value={config.packaging}
+              onChange={(v) => updateConfig('packaging', v)}
+              columns={2}
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Frontend"
+        description={
+          en
+            ? 'Choose the web framework and styling approach.'
+            : 'Escolha o framework web e a abordagem de estilização.'
+        }
+      >
+        <div>
+          <FieldLabel label="Framework" />
+          <SegmentedControl
+            options={['React', 'Angular', 'Nenhum (Apenas API)'] as const}
+            value={isReact ? 'React' : config.frontendFramework}
+            onChange={(v) => {
+              if (v !== 'React') updateConfig('frontendFramework', v);
+              else if (!isReact)
+                updateConfig('frontendFramework', 'Next.js (App Router)');
+            }}
+            columns={3}
+            getOptionLabel={optLabel}
+          />
+        </div>
+
+        {isReact && (
+          <div>
+            <FieldLabel label={en ? 'React setup' : 'Base do React'} />
+            <SegmentedControl
+              options={['Next.js (App Router)', 'React + Vite'] as const}
+              value={config.frontendFramework}
+              onChange={(v) => updateConfig('frontendFramework', v)}
+              columns={2}
+            />
+          </div>
+        )}
+
+        <div className={isApiOnly ? 'pointer-events-none opacity-45' : ''}>
+          <FieldLabel
+            label={en ? 'Styling' : 'Estilização'}
+            hint={
+              isApiOnly
+                ? en
+                  ? 'Disabled in API Only mode'
+                  : 'Desabilitado em modo Apenas API'
+                : undefined
+            }
+          />
+          <SegmentedControl
+            options={['Tailwind CSS + shadcn/ui', 'CSS Modules'] as const}
+            value={config.styling}
+            onChange={(v) => updateConfig('styling', v)}
+            columns={2}
+            getOptionLabel={(v) =>
+              stylingLabel(config.frontendFramework, v, language)
+            }
+          />
+        </div>
       </SectionCard>
 
       <SectionCard
@@ -109,7 +215,7 @@ export function Layer1BaseStack() {
           {/* Versão Java + Outra */}
           <div>
             <FieldLabel label={en ? 'Java Version' : 'Versão Java'} />
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {JAVA_PRESETS.map((preset) => {
                 const active = !isJavaCustom && config.javaVersion === preset;
                 return (
@@ -148,7 +254,7 @@ export function Layer1BaseStack() {
                   type="text"
                   value={config.javaVersion}
                   onChange={(e) => updateConfig('javaVersion', e.target.value)}
-                  placeholder={en ? 'e.g. 23, 24, 25, 11...' : 'Ex.: 23, 24, 25, 11...'}
+                  placeholder={en ? 'e.g. 11, 24, 26...' : 'Ex.: 11, 24, 26...'}
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
                 <p className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90">
@@ -164,7 +270,7 @@ export function Layer1BaseStack() {
           {/* Spring Boot + Outra */}
           <div>
             <FieldLabel label="Spring Boot" />
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {BOOT_PRESETS.map((preset) => {
                 const active =
                   !isBootCustom && config.springBootVersion === preset;
@@ -208,8 +314,8 @@ export function Layer1BaseStack() {
                   }
                   placeholder={
                     en
-                      ? 'e.g. 3.5.0, 4.0.0-M1, 2.7.18...'
-                      : 'Ex.: 3.5.0, 4.0.0-M1, 2.7.18...'
+                      ? 'e.g. 3.4.13, 4.0.11, 2.7.18...'
+                      : 'Ex.: 3.4.13, 4.0.11, 2.7.18...'
                   }
                   className={`${inputClassName} font-mono text-[11px]`}
                 />
@@ -366,7 +472,11 @@ export function Layer1BaseStack() {
                 : 'Nível de Isolamento Transacional (ACID)'
             }
             hint={
-              en
+              config.database === 'MongoDB'
+                ? en
+                  ? 'Not applicable to MongoDB'
+                  : 'Não se aplica ao MongoDB'
+                : en
                 ? 'Sets Isolation.* on critical operations'
                 : 'Define Isolation.* em operações críticas'
             }
@@ -522,49 +632,7 @@ export function Layer1BaseStack() {
         />
       </SectionCard>
 
-      <SectionCard
-        title="Frontend"
-        description={
-          en
-            ? 'Choose the web framework and styling approach.'
-            : 'Escolha o framework web e a abordagem de estilização.'
-        }
-      >
-        <div>
-          <FieldLabel label="Framework" />
-          <SegmentedControl
-            options={[
-              'Next.js (App Router)',
-              'React + Vite',
-              'Angular',
-              'Nenhum (Apenas API)',
-            ] as const}
-            value={config.frontendFramework}
-            onChange={(v) => updateConfig('frontendFramework', v)}
-            columns={2}
-            getOptionLabel={optLabel}
-          />
-        </div>
-
-        <div className={isApiOnly ? 'pointer-events-none opacity-45' : ''}>
-          <FieldLabel
-            label={en ? 'Styling' : 'Estilização'}
-            hint={
-              isApiOnly
-                ? en
-                  ? 'Disabled in API Only mode'
-                  : 'Desabilitado em modo Apenas API'
-                : undefined
-            }
-          />
-          <SegmentedControl
-            options={['Tailwind CSS + shadcn/ui', 'CSS Modules'] as const}
-            value={config.styling}
-            onChange={(v) => updateConfig('styling', v)}
-            columns={2}
-          />
-        </div>
-      </SectionCard>
+      <DependencyPicker />
     </div>
   );
 }

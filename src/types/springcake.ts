@@ -63,6 +63,18 @@ export type ImageVisualStyle =
   | 'Vetores Flat Geométricos'
   | 'Gradientes Abstratos';
 
+export type Packaging = 'Jar' | 'War';
+export type ProjectDoc = 'README' | 'CHANGELOG' | 'ROADMAP';
+
+export type AssetRulesMode = 'Automático' | 'Manual';
+export type IconLibrary =
+  | 'Lucide'
+  | 'Heroicons'
+  | 'Phosphor'
+  | 'Tabler'
+  | 'IA escolhe';
+export type PhotoSource = 'Unsplash' | 'Arquivos locais' | 'Sem fotos';
+
 export type AssetOption =
   | 'Logo SVG Minimalista'
   | 'Hero Banner da Landing/Home'
@@ -91,7 +103,7 @@ export type OllamaExecutionMode =
   | 'Camada 2: Design & Frontend'
   | 'Camada 3: Assets & Prompts de Imagem';
 
-export type WizardLayerId = 0 | 1 | 2 | 3 | 4 | 5;
+export type WizardLayerId = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface DomainEntity {
   id: string;
@@ -116,6 +128,14 @@ export interface SpringCakeConfig {
   // Camada 1: Base & Stack
   projectName: string;
   projectDescription: string;
+  /** Blank coordinates are derived from the project name. */
+  groupId: string;
+  artifactId: string;
+  packageName: string;
+  packaging: Packaging;
+  /** start.spring.io ids, on top of the ones implied by other choices. */
+  extraDependencies: string[];
+  useStarterProject: boolean;
   javaVersion: JavaVersion;
   springBootVersion: SpringBootVersion;
   buildTool: BuildTool;
@@ -154,6 +174,13 @@ export interface SpringCakeConfig {
   // Camada 4: Decoração (Assets & Imagens)
   imageStyle: ImageVisualStyle;
   requiredAssets: AssetOption[];
+  assetRulesMode: AssetRulesMode;
+  // Only applied when assetRulesMode is 'Manual'
+  iconLibrary: IconLibrary;
+  useInlineSvg: boolean;
+  photoSource: PhotoSource;
+  useImagePrompts: boolean;
+  customAssetRules: string;
 
   // Camada 5: Fatias (Telas & Fluxos)
   standardPages: StandardPage[];
@@ -161,6 +188,7 @@ export interface SpringCakeConfig {
 
   // Camada 6: Escopo Final
   deliveryScope: DeliveryScope;
+  projectDocs: ProjectDoc[];
 }
 
 export interface OllamaModelInfo {

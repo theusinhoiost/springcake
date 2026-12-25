@@ -9,10 +9,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  ollamaServeCommand,
   pickLightestModel,
   suggestEntitiesWithOllama,
 } from '../../services/ollamaService';
 import { translateOption } from '../../i18n/translations';
+import { mergeEntities } from '../../utils/entities';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
 import type { OllamaStatusState } from '../../hooks/useOllamaStatus';
 import {
@@ -51,8 +53,8 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
     if (ollama.status !== 'online' || !lightModel) {
       setAiError(
         en
-          ? 'Local Ollama is offline or has no models installed. Start with OLLAMA_ORIGINS="*" ollama serve.'
-          : 'Ollama local offline ou sem modelos instalados. Inicie com OLLAMA_ORIGINS="*" ollama serve.'
+          ? `Local Ollama is offline or has no models installed. Start with: ${ollamaServeCommand()}`
+          : `Ollama local offline ou sem modelos instalados. Inicie com: ${ollamaServeCommand()}`
       );
       return;
     }
@@ -76,16 +78,22 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
         projectName: config.projectName,
         projectDescription: config.projectDescription,
         model: lightModel,
+        language,
         signal: controller.signal,
         onThinking: (chunk) => {
           setAiThinking((prev) => prev + chunk);
         },
       });
-      setEntities(suggested);
+      // Read the latest entities: the user may have edited them while waiting
+      const current = useSpringCakeStore.getState().config.entities;
+      const merged = mergeEntities(current, suggested);
+      const kept = mergeEntities(current, []).length;
+      const added = merged.length - kept;
+      setEntities(merged);
       setAiNote(
         en
-          ? `${suggested.length} entities suggested via ${lightModel}. You can edit them freely below.`
-          : `${suggested.length} entidades sugeridas via ${lightModel}. Você pode editá-las livremente abaixo.`
+          ? `${added} entities added via ${lightModel}. Existing ones were kept; edit freely below.`
+          : `${added} entidades adicionadas via ${lightModel}. As existentes foram mantidas; edite livremente abaixo.`
       );
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -138,8 +146,8 @@ export function Layer2Domain({ ollama }: Layer2DomainProps) {
                     ? `Will use detected lightweight model: ${lightModel}`
                     : `Usará o modelo leve detectado: ${lightModel}`
                   : en
-                    ? 'Requires local Ollama running with OLLAMA_ORIGINS="*"'
-                    : 'Requer Ollama local rodando com OLLAMA_ORIGINS="*"'
+                    ? 'Requires local Ollama running'
+                    : 'Requer Ollama local rodando'
               }
               className="flex items-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 transition-all hover:border-indigo-500 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:border-indigo-400 dark:hover:bg-indigo-500/25"
             >

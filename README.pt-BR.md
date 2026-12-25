@@ -17,25 +17,31 @@
 
 Escrever prompts genéricos para gerar sistemas Full-Stack costuma resultar em código inconsistente, dependências obsoletas (`javax.*` em vez de `jakarta.*`), entidades sem validação e interfaces sem identidade visual.
 
-O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** e traduz cada decisão técnica em instruções arquiteturais concretas — prontas para colar em qualquer IA (Claude, Gemini, ChatGPT) ou executar localmente via **Ollama** sem enviar nada para a nuvem.
+O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras e uma revisão final** e traduz cada decisão técnica em instruções arquiteturais concretas — prontas para colar em qualquer IA (Claude, Gemini, ChatGPT) ou executar localmente via **Ollama** sem enviar nada para a nuvem.
 
 ---
 
-## 🎂 As 6 Camadas do Wizard
+## 🎂 As Camadas do Wizard
 
 | Camada | Foco | O que você configura |
 | :--- | :--- | :--- |
-| **1. Base & Stack** | Engenharia Backend, DevOps & Frontend | Java (`17`, `21` ou versão customizada), Spring Boot (`3.3`, `3.4` ou customizada), Maven/Gradle (+ versão opcional), Banco (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Arquitetura (`Tradicional`, `Hexagonal`, `Clean`), ACID & Níveis de Isolamento (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Tratamento de Erros (`ProblemDetail RFC 7807`), Testes (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observabilidade (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose e Frontend (`Next.js`, `React + Vite`, `Angular` ou `Apenas API`). |
+| **1. Base & Stack** | Engenharia Backend, DevOps & Frontend | Java (`17`, `21`, `25` ou versão customizada), Spring Boot (`3.5`, `4.1`, `4.2` ou customizada), Maven/Gradle (+ versão opcional), Banco (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Arquitetura (`Tradicional`, `Hexagonal`, `Clean`), ACID & Níveis de Isolamento (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Tratamento de Erros (`ProblemDetail RFC 7807`), Testes (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observabilidade (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose e Frontend (`React` com `Next.js` ou `Vite`, `Angular` ou `Apenas API`). |
 | **2. Recheio** | Domínio & Entidades | Botão **"Sugerir Entidades com IA"** (usa o modelo local mais leve no Ollama), editor dinâmico de Entidades (nome, campos tipados, relacionamentos), Regras de Negócio Críticas e Autenticação (`JWT Stateless`, `OAuth2 / Keycloak`, `Nenhuma`). |
 | **3. Cobertura** | Identidade Visual & Design System | 4 presets de 1 clique (*Linear Dark*, *Fintech Clean*, *SaaS Warm*, *Dev Terminal*), color pickers + hex (primária, fundo, superfície), tipografia, raios de borda (`12px`, `6px`, `0px`) e layout (`Sidebar Fixa + Header` ou `Top Navbar Minimalista`). |
 | **4. Decoração** | Imagens & Assets Visuais | Direção de arte (*3D Minimalista*, *Fotografia Real*, *Vetores Flat*, *Gradientes Abstratos*), seleção de assets (`Logo SVG`, `Hero Banner`, `Empty States`, `Avatares`, `Cards`) + injeção automática de regras (`lucide-react`, SVGs inline na paleta, URLs reais do Unsplash e seção final dedicada com prompts em inglês para **Imagen / Midjourney**). |
 | **5. Fatias** | Telas & Fluxos | Checkboxes rápidos de páginas padrão (*Login/Registro*, *Dashboard com KPIs*, *Listagem/CRUD*, *Detalhes*, *Configurações*) + fluxos específicos customizados. |
 | **6. Escopo** | Contrato de Entrega | Escolha entre **Blueprint Completo**, **Apenas Backend Spring Boot**, **Apenas Frontend & Design System** ou **Geração em Cadeia (3 prompts sequenciais numerados)**. |
+| **7. Revisão** | Conferência final | Lista lacunas e conflitos entre as escolhas (cada item leva à camada que o resolve) e resume toda a configuração. |
 
 ---
 
 ## ⚡ Recursos Principais
 
+- **Prévia Visual ao Vivo:** veja cores, fonte, bordas e layout aplicados a uma amostra do seu app (login, dashboard, listagem, detalhes, configurações), com as suas entidades.
+- **Diretrizes Visuais Automáticas ou Manuais:** use as regras recomendadas ou escolha biblioteca de ícones, origem das fotos, SVGs inline, prompts de imagem e regras próprias.
+- **Dependências & Projeto Base:** escolha dependências extras como no Spring Initializr e baixe um `.zip` pronto para build do start.spring.io (Spring Boot 4.0+). Só nomes, versões e dependências são enviados, e apenas ao clicar.
+- **Documentação do Projeto:** escolha se a IA escreve `README.md`, `CHANGELOG.md` e `ROADMAP.md`.
+- **Exportar / Importar (JSON):** faça backup, compartilhe ou alterne entre configurações de projeto.
 - **Split-Screen em Tempo Real (50% / 50%):** edite na esquerda e veja o prompt se atualizar instantaneamente à direita.
 - **Formato Markdown ou XML Tags:** alterne com 1 clique, visualize estimativa de palavras/tokens, copie ou baixe em `.md`.
 - **Integração Nativa com Ollama Local (`http://localhost:11434`):**
@@ -55,7 +61,17 @@ O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras** 
 - **Node.js** 18+ (recomendado 20+)
 - **Ollama** *(opcional — necessário apenas para usar a sugestão de entidades e a aba "Executar no Ollama")*
 
-### 1. Clone e execute o SpringCake
+### 1. Baixe ou clone o SpringCake
+
+**Versão pronta:** baixe o [springcake.zip](https://github.com/theusinhoiost/springcake/releases/latest/download/springcake.zip), extraia e rode dentro da pasta:
+
+```bash
+node start.mjs
+```
+
+Acesse em `http://localhost:4173`.
+
+**Código-fonte:**
 
 ```bash
 git clone https://github.com/theusinhoiost/springcake.git
@@ -66,40 +82,34 @@ npm run dev
 
 Acesse em `http://localhost:5173`.
 
-### 2. Conectando ao Ollama Local (CORS)
+### 2. Conectando ao Ollama Local
 
-Como o SpringCake roda no navegador, o Ollama precisa permitir requisições da origem local (`OLLAMA_ORIGINS="*"`).
+O Ollama já aceita requisições de `localhost`; localmente basta que ele esteja rodando:
 
-**Linux / macOS (terminal):**
 ```bash
-OLLAMA_ORIGINS="*" ollama serve
-```
-
-**Linux (systemd):**
-```bash
-sudo systemctl edit ollama
-```
-Adicione:
-```ini
-[Service]
-Environment="OLLAMA_ORIGINS=*"
-```
-E reinicie o serviço:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart ollama
-```
-
-**Windows (PowerShell):**
-```powershell
-$env:OLLAMA_ORIGINS="*"
 ollama serve
 ```
+
+Se você hospedar o SpringCake em outro domínio, libere **apenas essa origem** (evite `*`, que permite a qualquer site visitado usar o seu Ollama):
+
+```bash
+OLLAMA_ORIGINS="https://seu-dominio.com" ollama serve
+```
+
+Com systemd, rode `sudo systemctl edit ollama`, adicione `Environment="OLLAMA_ORIGINS=https://seu-dominio.com"` em `[Service]` e reinicie o serviço.
+
+O SpringCake define a janela de contexto (`num_ctx`) a cada execução para caber prompt e resposta. Janelas maiores usam mais memória.
 
 Modelos sugeridos para uma ótima experiência:
 ```bash
 ollama pull qwen3-coder:30b   # Geração de código / arquitetura
 ollama pull qwen3:8b          # Sugestão rápida de entidades com thinking
+```
+
+### 3. Testes
+
+```bash
+npm test
 ```
 
 ---
@@ -121,7 +131,8 @@ src/
 │       ├── Layer3DesignSystem.tsx # Presets de tema + Tokens visuais
 │       ├── Layer4Decoration.tsx   # Direção de arte + Assets + Prompts de imagem
 │       ├── Layer5Screens.tsx      # Páginas padrão + Fluxos customizados
-│       └── Layer6Scope.tsx        # Escopo de entrega final
+│       ├── Layer6Scope.tsx        # Escopo de entrega final
+│       └── Layer7Review.tsx       # Lacunas, conflitos e resumo
 ├── constants/
 │   └── presets.ts                 # Presets de tema, opções e exemplo E-commerce
 ├── hooks/
@@ -137,6 +148,13 @@ src/
 ```
 
 ---
+
+## 🌿 Branches
+
+- **`main` (produção):** só código lançado; cada versão tem uma tag e uma release com o `springcake.zip`.
+- **`dev` (desenvolvimento):** recebe as mudanças novas. Abra pull requests para `dev`; ao lançar, `dev` entra na `main`.
+
+Para gerar o pacote da release: `npm run package`.
 
 ## 📋 Changelog
 

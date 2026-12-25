@@ -1,8 +1,12 @@
 import type {
   AssetOption,
+  AssetRulesMode,
   DeliveryScope,
+  IconLibrary,
   ImageVisualStyle,
   OllamaExecutionMode,
+  PhotoSource,
+  ProjectDoc,
   SpringCakeConfig,
   StandardPage,
   TestingStrategy,
@@ -71,6 +75,24 @@ export const ASSET_OPTIONS: AssetOption[] = [
   'Cards de Produto/Serviço',
 ];
 
+export const PROJECT_DOCS: ProjectDoc[] = ['README', 'CHANGELOG', 'ROADMAP'];
+
+export const ASSET_RULES_MODES: AssetRulesMode[] = ['Automático', 'Manual'];
+
+export const ICON_LIBRARIES: IconLibrary[] = [
+  'Lucide',
+  'Heroicons',
+  'Phosphor',
+  'Tabler',
+  'IA escolhe',
+];
+
+export const PHOTO_SOURCES: PhotoSource[] = [
+  'Unsplash',
+  'Arquivos locais',
+  'Sem fotos',
+];
+
 export const STANDARD_PAGES: StandardPage[] = [
   'Login / Registro',
   'Dashboard com KPIs',
@@ -119,8 +141,14 @@ export const TESTING_STRATEGIES: TestingStrategy[] = [
 export const DEFAULT_CONFIG: SpringCakeConfig = {
   projectName: '',
   projectDescription: '',
+  groupId: 'com.app',
+  artifactId: '',
+  packageName: '',
+  packaging: 'Jar',
+  extraDependencies: [],
+  useStarterProject: false,
   javaVersion: '21',
-  springBootVersion: '3.4',
+  springBootVersion: '4.1',
   buildTool: 'Maven',
   buildToolVersion: '',
   database: 'PostgreSQL',
@@ -164,20 +192,33 @@ export const DEFAULT_CONFIG: SpringCakeConfig = {
     'Logo SVG Minimalista',
     'Ilustrações de Empty State (Listas Vazias)',
   ],
+  assetRulesMode: 'Automático',
+  iconLibrary: 'Lucide',
+  useInlineSvg: true,
+  photoSource: 'Unsplash',
+  useImagePrompts: true,
+  customAssetRules: '',
 
   standardPages: ['Login / Registro', 'Dashboard com KPIs', 'Listagem / CRUD Principal'],
   customFlows: '',
 
   deliveryScope:
     'Blueprint Completo (Arquitetura + Backend + Frontend + Design + Prompts de Imagem)',
+  projectDocs: ['README'],
 };
 
 export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
   projectName: 'VelvetCart Commerce',
   projectDescription:
     'Plataforma de e-commerce B2C headless de alta performance para curadoria de eletrônicos e acessórios minimalistas, com gestão de estoque em tempo real, checkout transparente e painel administrativo com KPIs financeiros.',
+  groupId: 'com.app',
+  artifactId: '',
+  packageName: '',
+  packaging: 'Jar',
+  extraDependencies: [],
+  useStarterProject: false,
   javaVersion: '21',
-  springBootVersion: '3.4',
+  springBootVersion: '4.1',
   buildTool: 'Maven',
   buildToolVersion: '',
   database: 'PostgreSQL',
@@ -236,6 +277,13 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
         'id: UUID, quantidade: Integer, precoUnitarioSnapshot: BigDecimal, subtotal: BigDecimal',
       relationships: 'N:1 com Pedido, N:1 com Produto',
     },
+    {
+      id: 'ecom-6',
+      name: 'Endereco',
+      fields:
+        'id: UUID, logradouro: String, numero: String, complemento: String, cidade: String, uf: String, cep: String',
+      relationships: 'N:1 com Cliente',
+    },
   ],
   businessRules:
     '1. Nunca permitir fechamento de pedido se estoqueDisponivel < quantidade solicitada (usar lock otimista @Version em Produto para evitar overselling).\n2. O precoUnitarioSnapshot do ItemPedido deve congelar o preço vigente no momento da compra.\n3. Cancelamento de pedido PAGO ou PENDENTE deve estornar automaticamente o saldo de estoque em transação atômica.\n4. Apenas usuários com role ADMIN podem cadastrar/editar produtos e visualizar métricas globais de receita.',
@@ -257,6 +305,12 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
     'Avatares de Usuário',
     'Cards de Produto/Serviço',
   ],
+  assetRulesMode: 'Automático',
+  iconLibrary: 'Lucide',
+  useInlineSvg: true,
+  photoSource: 'Unsplash',
+  useImagePrompts: true,
+  customAssetRules: '',
 
   standardPages: [
     'Login / Registro',
@@ -270,4 +324,5 @@ export const ECOMMERCE_EXAMPLE_CONFIG: SpringCakeConfig = {
 
   deliveryScope:
     'Blueprint Completo (Arquitetura + Backend + Frontend + Design + Prompts de Imagem)',
+  projectDocs: ['README'],
 };

@@ -88,6 +88,7 @@ export function SegmentedControl<T extends string>({
           <button
             key={option}
             type="button"
+            aria-pressed={active}
             onClick={() => onChange(option)}
             className={`rounded-md border px-2.5 py-1.5 text-center text-xs font-medium transition-all ${
               active
@@ -163,6 +164,8 @@ export function CheckboxCard({
   return (
     <button
       type="button"
+      role="checkbox"
+      aria-checked={checked}
       onClick={onToggle}
       className={`flex w-full items-start gap-2.5 rounded-md border px-3 py-2.5 text-left transition-all ${
         checked

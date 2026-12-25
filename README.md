@@ -17,25 +17,31 @@
 
 Writing generic prompts to generate Full-Stack systems often leads to inconsistent code, outdated dependencies (`javax.*` instead of `jakarta.*`), unvalidated entities, and UIs with no visual identity.
 
-**SpringCake** organizes the entire project architecture into **6 clear layers** and translates every technical decision into concrete architectural instructions — ready to paste into any AI (Claude, Gemini, ChatGPT) or run locally via **Ollama** without sending anything to the cloud.
+**SpringCake** organizes the entire project architecture into **6 clear layers plus a final review** and translates every technical decision into concrete architectural instructions — ready to paste into any AI (Claude, Gemini, ChatGPT) or run locally via **Ollama** without sending anything to the cloud.
 
 ---
 
-## 🎂 The 6 Wizard Layers
+## 🎂 The Wizard Layers
 
 | Layer | Focus | What you configure |
 | :--- | :--- | :--- |
-| **1. Base & Stack** | Backend Engineering, DevOps & Frontend | Java (`17`, `21`, or custom version), Spring Boot (`3.3`, `3.4`, or custom), Maven/Gradle (+ optional version), Database (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Architecture (`Traditional`, `Hexagonal`, `Clean`), ACID & Isolation Levels (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Error Handling (`ProblemDetail RFC 7807`), Testing (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observability (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose, and Frontend (`Next.js`, `React + Vite`, `Angular`, or `API Only`). |
+| **1. Base & Stack** | Backend Engineering, DevOps & Frontend | Java (`17`, `21`, `25`, or custom version), Spring Boot (`3.5`, `4.1`, `4.2`, or custom), Maven/Gradle (+ optional version), Database (`PostgreSQL`, `MySQL`, `MongoDB`, `H2`), Migrations (`Flyway`, `Liquibase`), Cache (`Caffeine`, `Redis`), Architecture (`Traditional`, `Hexagonal`, `Clean`), ACID & Isolation Levels (`READ_COMMITTED`, `REPEATABLE_READ`, `SERIALIZABLE` + `@Version`), Swagger/OpenAPI 3, Error Handling (`ProblemDetail RFC 7807`), Testing (`JUnit 5`, `Testcontainers`, `Slice`, `ArchUnit`), Observability (`Actuator`, `Prometheus + Grafana`, `OpenTelemetry`), CI/CD (`GitHub Actions`, `GitLab CI`), Docker Compose, and Frontend (`React` with `Next.js` or `Vite`, `Angular`, or `API Only`). |
 | **2. Filling** | Domain & Entities | **"Suggest Entities with AI"** button (uses the lightest local model in Ollama), dynamic Entity editor (name, typed fields, relationships), Critical Business Rules, and Authentication (`JWT Stateless`, `OAuth2 / Keycloak`, `None`). |
 | **3. Frosting** | Visual Identity & Design System | 4 one-click presets (*Linear Dark*, *Fintech Clean*, *SaaS Warm*, *Dev Terminal*), color pickers + hex (primary, background, surface), typography, border radius (`12px`, `6px`, `0px`), and layout (`Fixed Sidebar + Header` or `Minimal Top Navbar`). |
 | **4. Decoration** | Images & Visual Assets | Art direction (*Minimalist 3D*, *Real Photography*, *Flat Vectors*, *Abstract Gradients*), asset selection (`SVG Logo`, `Hero Banner`, `Empty States`, `Avatars`, `Cards`) + automatic rule injection (`lucide-react`, palette-matched inline SVGs, real Unsplash URLs, and a dedicated final section with English prompts for **Imagen / Midjourney**). |
 | **5. Slices** | Screens & Flows | Quick checkboxes for standard pages (*Login/Register*, *KPI Dashboard*, *Listing/CRUD*, *Details*, *Settings*) + custom user flows. |
 | **6. Scope** | Delivery Contract | Choose between **Full Blueprint**, **Spring Boot Backend Only**, **Frontend & Design System Only**, or **Chained Generation (3 numbered sequential prompts)**. |
+| **7. Review** | Final check | Lists gaps and conflicts between your choices (each links to the layer that fixes it) and summarizes the whole configuration. |
 
 ---
 
 ## ⚡ Key Features
 
+- **Live Design Preview:** see colors, font, borders, and layout applied to a sample of your app (login, dashboard, listing, details, settings), using your own entities.
+- **Automatic or Manual Visual Guidelines:** keep the recommended asset rules or choose icon library, photo source, inline SVGs, image prompts, and your own rules.
+- **Dependencies & Base Project:** pick extra dependencies as in Spring Initializr and download a ready-to-build `.zip` from start.spring.io (Spring Boot 4.0+). Only names, versions, and dependencies are sent, and only when you click.
+- **Project Documentation:** choose whether the AI writes `README.md`, `CHANGELOG.md`, and `ROADMAP.md`.
+- **Export / Import (JSON):** back up, share, or switch between project configurations.
 - **Real-Time Split-Screen (50% / 50%):** edit on the left and watch the prompt update live on the right.
 - **Markdown or XML Tags Format:** switch with 1 click, view word/token estimates, copy, or download as `.md`.
 - **Native Local Ollama Integration (`http://localhost:11434`):**
@@ -55,7 +61,17 @@ Writing generic prompts to generate Full-Stack systems often leads to inconsiste
 - **Node.js** 18+ (20+ recommended)
 - **Ollama** *(optional — only needed for AI entity suggestions and the "Run on Ollama" tab)*
 
-### 1. Clone and run SpringCake
+### 1. Download or clone SpringCake
+
+**Ready to run:** download [springcake.zip](https://github.com/theusinhoiost/springcake/releases/latest/download/springcake.zip), extract it, and run inside the folder:
+
+```bash
+node start.mjs
+```
+
+Open `http://localhost:4173`.
+
+**Source code:**
 
 ```bash
 git clone https://github.com/theusinhoiost/springcake.git
@@ -66,40 +82,34 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-### 2. Connecting to Local Ollama (CORS)
+### 2. Connecting to Local Ollama
 
-Since SpringCake runs in the browser, Ollama needs to allow requests from your local origin (`OLLAMA_ORIGINS="*"`).
+Ollama already accepts requests from `localhost`, so locally you only need it running:
 
-**Linux / macOS (terminal):**
 ```bash
-OLLAMA_ORIGINS="*" ollama serve
-```
-
-**Linux (systemd):**
-```bash
-sudo systemctl edit ollama
-```
-Add:
-```ini
-[Service]
-Environment="OLLAMA_ORIGINS=*"
-```
-And restart the service:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart ollama
-```
-
-**Windows (PowerShell):**
-```powershell
-$env:OLLAMA_ORIGINS="*"
 ollama serve
 ```
+
+If you host SpringCake on another domain, allow **only that origin** (avoid `*`, which lets any website you visit use your Ollama):
+
+```bash
+OLLAMA_ORIGINS="https://your-domain.com" ollama serve
+```
+
+With systemd, run `sudo systemctl edit ollama`, add `Environment="OLLAMA_ORIGINS=https://your-domain.com"` under `[Service]`, and restart the service.
+
+SpringCake sets the context window (`num_ctx`) on each run so the prompt and answer fit. Larger windows use more memory.
 
 Suggested models for a great experience:
 ```bash
 ollama pull qwen3-coder:30b   # Code / architecture generation
 ollama pull qwen3:8b          # Fast entity suggestions with thinking
+```
+
+### 3. Tests
+
+```bash
+npm test
 ```
 
 ---
@@ -121,7 +131,8 @@ src/
 │       ├── Layer3DesignSystem.tsx # Theme presets + Visual tokens
 │       ├── Layer4Decoration.tsx   # Art direction + Assets + Image prompts
 │       ├── Layer5Screens.tsx      # Standard pages + Custom flows
-│       └── Layer6Scope.tsx        # Final delivery scope
+│       ├── Layer6Scope.tsx        # Final delivery scope
+│       └── Layer7Review.tsx       # Gaps, conflicts, and summary
 ├── constants/
 │   └── presets.ts                 # Theme presets, options, and E-commerce example
 ├── hooks/
@@ -137,6 +148,13 @@ src/
 ```
 
 ---
+
+## 🌿 Branches
+
+- **`main` (production):** released code only; each version has a tag and a release with `springcake.zip`.
+- **`dev` (development):** receives new changes. Open pull requests against `dev`; on release, `dev` is merged into `main`.
+
+To build the release package: `npm run package`.
 
 ## 📋 Changelog
 

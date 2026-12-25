@@ -1,6 +1,32 @@
+import type { AppLanguage } from '../store/useSpringCakeStore';
 import type { DomainEntity, OllamaModelInfo } from '../types/springcake';
 
 export const OLLAMA_BASE_URL = 'http://localhost:11434';
+
+/**
+ * Ollama already accepts localhost origins. Only a deployed SpringCake needs
+ * OLLAMA_ORIGINS, and then just for its own origin: "*" would let any website
+ * use the local models.
+ */
+export function ollamaServeCommand(
+  location: Pick<Location, 'hostname' | 'origin'> = window.location
+): string {
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  return isLocal
+    ? 'ollama serve'
+    : `OLLAMA_ORIGINS="${location.origin}" ollama serve`;
+}
+
+const CONTEXT_STEP = 4096;
+
+/**
+ * Ollama silently truncates to its default window (4096 tokens on many setups),
+ * which a full blueprint nearly fills by itself. Size it for prompt + answer.
+ */
+export function computeNumCtx(prompt: string, outputReserve: number): number {
+  const promptTokens = Math.ceil(prompt.length / 3);
+  return Math.ceil((promptTokens + outputReserve) / CONTEXT_STEP) * CONTEXT_STEP;
+}
 
 export interface OllamaTagsResult {
   ok: boolean;
@@ -13,8 +39,10 @@ interface RawOllamaTagsResponse {
 }
 
 export async function fetchOllamaModels(
+  language: AppLanguage,
   signal?: AbortSignal
 ): Promise<OllamaTagsResult> {
+  const en = language === 'en';
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 4500);
 
@@ -31,7 +59,9 @@ export async function fetchOllamaModels(
       return {
         ok: false,
         models: [],
-        error: `Ollama respondeu com HTTP ${response.status}.`,
+        error: en
+          ? `Ollama responded with HTTP ${response.status}.`
+          : `Ollama respondeu com HTTP ${response.status}.`,
       };
     }
 
@@ -41,8 +71,12 @@ export async function fetchOllamaModels(
   } catch (err) {
     const message =
       err instanceof DOMException && err.name === 'AbortError'
-        ? 'Tempo limite excedido ao conectar ao Ollama em localhost:11434.'
-        : 'Não foi possível conectar ao Ollama local. Verifique se está rodando com OLLAMA_ORIGINS="*".';
+        ? en
+          ? 'Timed out connecting to Ollama at localhost:11434.'
+          : 'Tempo limite excedido ao conectar ao Ollama em localhost:11434.'
+        : en
+          ? `Could not connect to local Ollama. Start it with: ${ollamaServeCommand()}`
+          : `Não foi possível conectar ao Ollama local. Inicie com: ${ollamaServeCommand()}`;
     return {
       ok: false,
       models: [],
@@ -54,7 +88,16 @@ export async function fetchOllamaModels(
   }
 }
 
-export function pickPreferredCoderModel(models: OllamaModelInfo[]): string {
+/** Drops embedding models and cloud models, which would send the project off-device. */
+function localTextModels(models: OllamaModelInfo[]): OllamaModelInfo[] {
+  return models.filter((m) => {
+    const name = m.name.toLowerCase();
+    return !/embed|bge-|minilm/.test(name) && !name.endsWith('cloud');
+  });
+}
+
+export function pickPreferredCoderModel(allModels: OllamaModelInfo[]): string {
+  const models = localTextModels(allModels);
   if (models.length === 0) return '';
 
   const exactQwen3Coder = models.find(
@@ -79,18 +122,13 @@ export function pickPreferredCoderModel(models: OllamaModelInfo[]): string {
   return models[0].name;
 }
 
-export function pickLightestModel(models: OllamaModelInfo[]): string {
+export function pickLightestModel(allModels: OllamaModelInfo[]): string {
+  const models = localTextModels(allModels);
   if (models.length === 0) return '';
 
   const exactPreferred = ['qwen2.5-coder:1.5b', 'qwen3:8b', 'qwen2.5-coder:7b'];
   for (const preferred of exactPreferred) {
     const found = models.find((m) => m.name.toLowerCase() === preferred);
-    if (found) return found.name;
-  }
-
-  const lightKeywords = ['1.5b', '3b', '4b', '7b', '8b', 'mini', 'small'];
-  for (const keyword of lightKeywords) {
-    const found = models.find((m) => m.name.toLowerCase().includes(keyword));
     if (found) return found.name;
   }
 
@@ -105,6 +143,9 @@ export interface StreamGenerateParams {
   prompt: string;
   system?: string;
   thinkMode?: ThinkMode;
+  /** Tokens kept free for reasoning + answer when sizing the context window. */
+  outputReserve?: number;
+  language: AppLanguage;
   signal?: AbortSignal;
   onChunk: (chunk: string) => void;
   onThinking?: (chunk: string) => void;
@@ -114,12 +155,15 @@ interface RawOllamaStreamChunk {
   response?: string;
   thinking?: string;
   done?: boolean;
+  done_reason?: string;
   error?: string;
   eval_count?: number;
   eval_duration?: number;
 }
 
 export interface StreamGenerateSummary {
+  /** The model ran out of context before finishing its answer. */
+  truncated?: boolean;
   evalCount?: number;
   evalDurationNs?: number;
 }
@@ -192,16 +236,25 @@ export async function streamOllamaGenerate({
   prompt,
   system,
   thinkMode = 'auto',
+  outputReserve = 12288,
+  language,
   signal,
   onChunk,
   onThinking,
 }: StreamGenerateParams): Promise<StreamGenerateSummary> {
+  const en = language === 'en';
+  const httpError = (status: number, detail: string) =>
+    new Error(
+      `${en ? 'Ollama HTTP error' : 'Erro HTTP do Ollama:'} ${status}${detail ? `: ${detail.slice(0, 200)}` : ''}`
+    );
+
   const buildBody = (mode: ThinkMode) => {
     const payload: Record<string, unknown> = {
       model,
       prompt,
       system,
       stream: true,
+      options: { num_ctx: computeNumCtx(prompt + (system ?? ''), outputReserve) },
     };
     if (mode === 'on') payload.think = true;
     if (mode === 'off') payload.think = false;
@@ -223,7 +276,9 @@ export async function streamOllamaGenerate({
         throw err;
       }
       throw new Error(
-        'Falha de conexão ou CORS com o Ollama (http://localhost:11434). Execute `OLLAMA_ORIGINS="*" ollama serve` e tente novamente.'
+        en
+          ? `Connection or CORS failure with Ollama (${OLLAMA_BASE_URL}). Run \`${ollamaServeCommand()}\` and try again.`
+          : `Falha de conexão ou CORS com o Ollama (${OLLAMA_BASE_URL}). Execute \`${ollamaServeCommand()}\` e tente novamente.`
       );
     }
   };
@@ -236,21 +291,21 @@ export async function streamOllamaGenerate({
     if (detail.toLowerCase().includes('think')) {
       response = await doFetch('auto');
     } else {
-      throw new Error(
-        `Erro HTTP ${response.status} do Ollama${detail ? `: ${detail.slice(0, 200)}` : ''}`
-      );
+      throw httpError(response.status, detail);
     }
   }
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    throw new Error(
-      `Erro HTTP ${response.status} do Ollama${detail ? `: ${detail.slice(0, 200)}` : ''}`
-    );
+    throw httpError(response.status, detail);
   }
 
   if (!response.body) {
-    throw new Error('O navegador não retornou um stream legível do Ollama.');
+    throw new Error(
+      en
+        ? 'The browser did not return a readable Ollama stream.'
+        : 'O navegador não retornou um stream legível do Ollama.'
+    );
   }
 
   const reader = response.body.getReader();
@@ -273,9 +328,22 @@ export async function streamOllamaGenerate({
       splitter.push(parsed.response);
     }
     if (parsed.done) {
+      summary.truncated = parsed.done_reason === 'length';
       summary.evalCount = parsed.eval_count;
       summary.evalDurationNs = parsed.eval_duration;
     }
+  };
+
+  const handleLine = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let parsed: RawOllamaStreamChunk;
+    try {
+      parsed = JSON.parse(trimmed) as RawOllamaStreamChunk;
+    } catch {
+      return; // malformed NDJSON fragment
+    }
+    handleParsed(parsed);
   };
 
   try {
@@ -287,33 +355,12 @@ export async function streamOllamaGenerate({
       const lines = buffer.split('\n');
       buffer = lines.pop() ?? '';
 
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-        try {
-          const parsed = JSON.parse(trimmed) as RawOllamaStreamChunk;
-          handleParsed(parsed);
-        } catch (parseErr) {
-          if (parseErr instanceof Error && parseErr.message !== trimmed) {
-            if (!parseErr.message.startsWith('Unexpected')) {
-              throw parseErr;
-            }
-          }
-        }
-      }
+      lines.forEach(handleLine);
     }
 
-    if (buffer.trim()) {
-      try {
-        const parsed = JSON.parse(buffer.trim()) as RawOllamaStreamChunk;
-        handleParsed(parsed);
-      } catch {
-        // ignore trailing fragment
-      }
-    }
-
-    splitter.end();
+    handleLine(buffer);
   } finally {
+    splitter.end();
     reader.releaseLock();
   }
 
@@ -323,13 +370,42 @@ export async function streamOllamaGenerate({
 interface RawSuggestedEntity {
   name?: string;
   nome?: string;
-  fields?: string;
-  campos?: string;
-  relationships?: string;
-  relacionamentos?: string;
+  fields?: unknown;
+  campos?: unknown;
+  relationships?: unknown;
+  relacionamentos?: unknown;
 }
 
-function extractJsonArray(rawText: string): RawSuggestedEntity[] {
+/** Small models often answer with arrays/objects where a string was requested. */
+function flattenToText(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (Array.isArray(value)) {
+    return value.map(flattenToText).filter(Boolean).join(', ');
+  }
+  if (typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    if (typeof obj.name === 'string' && typeof obj.type === 'string') {
+      return `${obj.name}: ${obj.type}`;
+    }
+    return Object.entries(obj)
+      .map(([key, v]) => `${key}: ${flattenToText(v)}`)
+      .join(', ');
+  }
+  return String(value).trim();
+}
+
+export function parseSuggestedEntities(
+  rawText: string,
+  language: AppLanguage
+): DomainEntity[] {
+  const en = language === 'en';
+  const invalid = () =>
+    new Error(
+      en
+        ? 'The model did not return a valid JSON list of entities. Try again.'
+        : 'O modelo não retornou uma lista JSON válida de entidades. Tente novamente.'
+    );
+
   // Strip <think>...</think> blocks emitted by reasoning models like qwen3
   const withoutThink = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   const fencedMatch = withoutThink.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -338,27 +414,58 @@ function extractJsonArray(rawText: string): RawSuggestedEntity[] {
   const startIdx = candidate.indexOf('[');
   const endIdx = candidate.lastIndexOf(']');
   if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
-    throw new Error('O modelo não retornou um array JSON válido de entidades.');
+    throw invalid();
   }
 
-  const jsonSlice = candidate.slice(startIdx, endIdx + 1);
-  const parsed: unknown = JSON.parse(jsonSlice);
-  if (!Array.isArray(parsed)) {
-    throw new Error('O formato retornado não é uma lista de entidades.');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(candidate.slice(startIdx, endIdx + 1));
+  } catch {
+    throw invalid();
   }
-  return parsed as RawSuggestedEntity[];
+  if (!Array.isArray(parsed)) throw invalid();
+
+  const timestamp = Date.now();
+  const entities = (parsed as (RawSuggestedEntity | null)[])
+    .map((item, index) => ({
+      id: `ai-entity-${timestamp}-${index}`,
+      name: String(item?.name ?? item?.nome ?? '').trim(),
+      fields: flattenToText(item?.fields ?? item?.campos),
+      relationships: flattenToText(item?.relationships ?? item?.relacionamentos),
+    }))
+    .filter((e) => e.name.length > 0);
+
+  if (entities.length === 0) throw invalid();
+  return entities;
 }
 
 export async function suggestEntitiesWithOllama(params: {
   projectName: string;
   projectDescription: string;
   model: string;
+  language: AppLanguage;
   signal?: AbortSignal;
   onThinking?: (chunk: string) => void;
 }): Promise<DomainEntity[]> {
-  const { projectName, projectDescription, model, signal, onThinking } = params;
+  const { projectName, projectDescription, model, language, signal, onThinking } =
+    params;
 
-  const prompt = `Você é um arquiteto Java/Spring Boot. Analise o projeto abaixo e sugira de 4 a 5 entidades de domínio essenciais.
+  const prompt =
+    language === 'en'
+      ? `You are a Java/Spring Boot architect. Analyze the project below and suggest 4 to 5 essential domain entities.
+
+Project: ${projectName || 'Full-Stack Web System'}
+Description: ${projectDescription || 'Corporate application for managing resources and users.'}
+
+Return ONLY a valid JSON array (no explanations, no extra text), with names in English, in this exact format:
+[
+  {
+    "name": "EntityNameInPascalCase",
+    "fields": "id: UUID, field1: String, field2: BigDecimal, createdAt: OffsetDateTime",
+    "relationships": "1:N with OtherEntity"
+  }
+]`
+      : `Você é um arquiteto Java/Spring Boot. Analise o projeto abaixo e sugira de 4 a 5 entidades de domínio essenciais.
 
 Projeto: ${projectName || 'Sistema Web Full-Stack'}
 Descrição: ${projectDescription || 'Aplicação corporativa para gestão de recursos e usuários.'}
@@ -377,6 +484,8 @@ Retorne APENAS um JSON Array válido (sem explicações, sem texto extra) no for
     model,
     prompt,
     thinkMode: 'auto',
+    outputReserve: 6144,
+    language,
     signal,
     onThinking,
     onChunk: (chunk) => {
@@ -384,23 +493,7 @@ Retorne APENAS um JSON Array válido (sem explicações, sem texto extra) no for
     },
   });
 
-  const items = extractJsonArray(raw);
-
-  const timestamp = Date.now();
-  const entities: DomainEntity[] = items
-    .map((item, index) => ({
-      id: `ai-entity-${timestamp}-${index}`,
-      name: String(item.name ?? item.nome ?? '').trim(),
-      fields: String(item.fields ?? item.campos ?? '').trim(),
-      relationships: String(item.relationships ?? item.relacionamentos ?? '').trim(),
-    }))
-    .filter((e) => e.name.length > 0);
-
-  if (entities.length === 0) {
-    throw new Error('Nenhuma entidade válida foi extraída da resposta do modelo.');
-  }
-
-  return entities;
+  return parseSuggestedEntities(raw, language);
 }
 
 export function formatModelSize(bytes: number): string {
