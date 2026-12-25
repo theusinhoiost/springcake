@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { TESTING_STRATEGIES } from '../../constants/presets';
 import { translateOption } from '../../i18n/translations';
 import { useSpringCakeStore } from '../../store/useSpringCakeStore';
+import { stylingLabel } from '../../utils/frontendRules';
 import { resolveCoordinates } from '../../utils/initializr';
 import { DependencyPicker } from './DependencyPicker';
 import {
@@ -53,6 +54,7 @@ export function Layer1BaseStack() {
   });
 
   const isApiOnly = config.frontendFramework === 'Nenhum (Apenas API)';
+  const isReact = !isApiOnly && config.frontendFramework !== 'Angular';
 
   return (
     <div className="space-y-4">
@@ -140,6 +142,64 @@ export function Layer1BaseStack() {
               columns={2}
             />
           </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Frontend"
+        description={
+          en
+            ? 'Choose the web framework and styling approach.'
+            : 'Escolha o framework web e a abordagem de estilização.'
+        }
+      >
+        <div>
+          <FieldLabel label="Framework" />
+          <SegmentedControl
+            options={['React', 'Angular', 'Nenhum (Apenas API)'] as const}
+            value={isReact ? 'React' : config.frontendFramework}
+            onChange={(v) => {
+              if (v !== 'React') updateConfig('frontendFramework', v);
+              else if (!isReact)
+                updateConfig('frontendFramework', 'Next.js (App Router)');
+            }}
+            columns={3}
+            getOptionLabel={optLabel}
+          />
+        </div>
+
+        {isReact && (
+          <div>
+            <FieldLabel label={en ? 'React setup' : 'Base do React'} />
+            <SegmentedControl
+              options={['Next.js (App Router)', 'React + Vite'] as const}
+              value={config.frontendFramework}
+              onChange={(v) => updateConfig('frontendFramework', v)}
+              columns={2}
+            />
+          </div>
+        )}
+
+        <div className={isApiOnly ? 'pointer-events-none opacity-45' : ''}>
+          <FieldLabel
+            label={en ? 'Styling' : 'Estilização'}
+            hint={
+              isApiOnly
+                ? en
+                  ? 'Disabled in API Only mode'
+                  : 'Desabilitado em modo Apenas API'
+                : undefined
+            }
+          />
+          <SegmentedControl
+            options={['Tailwind CSS + shadcn/ui', 'CSS Modules'] as const}
+            value={config.styling}
+            onChange={(v) => updateConfig('styling', v)}
+            columns={2}
+            getOptionLabel={(v) =>
+              stylingLabel(config.frontendFramework, v, language)
+            }
+          />
         </div>
       </SectionCard>
 
@@ -573,50 +633,6 @@ export function Layer1BaseStack() {
       </SectionCard>
 
       <DependencyPicker />
-
-      <SectionCard
-        title="Frontend"
-        description={
-          en
-            ? 'Choose the web framework and styling approach.'
-            : 'Escolha o framework web e a abordagem de estilização.'
-        }
-      >
-        <div>
-          <FieldLabel label="Framework" />
-          <SegmentedControl
-            options={[
-              'Next.js (App Router)',
-              'React + Vite',
-              'Angular',
-              'Nenhum (Apenas API)',
-            ] as const}
-            value={config.frontendFramework}
-            onChange={(v) => updateConfig('frontendFramework', v)}
-            columns={2}
-            getOptionLabel={optLabel}
-          />
-        </div>
-
-        <div className={isApiOnly ? 'pointer-events-none opacity-45' : ''}>
-          <FieldLabel
-            label={en ? 'Styling' : 'Estilização'}
-            hint={
-              isApiOnly
-                ? en
-                  ? 'Disabled in API Only mode'
-                  : 'Desabilitado em modo Apenas API'
-                : undefined
-            }
-          />
-          <SegmentedControl
-            options={['Tailwind CSS + shadcn/ui', 'CSS Modules'] as const}
-            value={config.styling}
-            onChange={(v) => updateConfig('styling', v)}
-            columns={2}
-          />
-        </div>
-      </SectionCard>
     </div>
   );
 }

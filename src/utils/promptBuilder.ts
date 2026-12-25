@@ -1,6 +1,7 @@
 import type { AppLanguage } from '../store/useSpringCakeStore';
 import { translateOption } from '../i18n/translations';
 import { assetRuleLines, resolveAssetRules } from './assetRules';
+import { frontendRuleLines, stylingLabel, stylingRule } from './frontendRules';
 import { resolveCoordinates } from './initializr';
 import { extraContainers, projectDocLines, projectSetupLines } from './projectRules';
 import { derivePromptFacts, type PromptFacts } from './promptFacts';
@@ -183,7 +184,7 @@ function buildSections(
     `- **Perfil da Stack:** Backend Spring Boot ${effectiveBoot} (Java ${effectiveJava}) + ${
       isApiOnly
         ? 'API REST Headless (Sem Frontend acoplado)'
-        : `${config.frontendFramework} (${config.styling})`
+        : `${config.frontendFramework} (${stylingLabel(config.frontendFramework, config.styling, 'pt')})`
     }`,
   ];
 
@@ -516,13 +517,8 @@ function buildSections(
   } else {
     frontendLines.push(
       `- **Framework Frontend:** ${config.frontendFramework} com TypeScript em modo \`strict: true\`.`,
-      `- **Sistema de Estilização:** ${
-        config.styling === 'Tailwind CSS + shadcn/ui'
-          ? facts.isAngular
-            ? 'Tailwind CSS + componentes acessíveis no padrão shadcn para Angular (spartan/ui ou Angular CDK, variáveis CSS semânticas).'
-            : 'Tailwind CSS + componentes acessíveis no padrão shadcn/ui (Radix primitives, utilitário `cn()`, variáveis CSS semânticas).'
-          : 'CSS Modules (`*.module.css`) com Design Tokens declarados em `:root` via CSS Custom Properties.'
-      }`,
+      ...frontendRuleLines(config.frontendFramework, 'pt'),
+      `- **Sistema de Estilização:** ${stylingRule(config.frontendFramework, config.styling, 'pt')}`,
       `- **Identidade Visual & Tokens de Cor:**`,
       `  - Polaridade do Tema: **${isDarkTheme ? 'Dark Mode' : 'Light Mode'}** (garanta contraste mínimo WCAG AA em textos e estados interativos).`,
       `  - Fundo Principal (\`--bg-canvas\`): \`${config.backgroundColor}\``,
@@ -713,7 +709,7 @@ function buildSectionsEn(
     `- **Stack Profile:** Spring Boot ${effectiveBoot} Backend (Java ${effectiveJava}) + ${
       isApiOnly
         ? 'Headless REST API (No coupled Frontend)'
-        : `${config.frontendFramework} (${config.styling})`
+        : `${config.frontendFramework} (${stylingLabel(config.frontendFramework, config.styling, 'en')})`
     }`,
   ];
 
@@ -1041,13 +1037,8 @@ function buildSectionsEn(
   } else {
     frontendLines.push(
       `- **Frontend Framework:** ${config.frontendFramework} with TypeScript in \`strict: true\` mode.`,
-      `- **Styling System:** ${
-        config.styling === 'Tailwind CSS + shadcn/ui'
-          ? facts.isAngular
-            ? 'Tailwind CSS + accessible shadcn-style components for Angular (spartan/ui or Angular CDK, semantic CSS variables).'
-            : 'Tailwind CSS + accessible shadcn/ui-style components (Radix primitives, `cn()` utility, semantic CSS variables).'
-          : 'CSS Modules (`*.module.css`) with Design Tokens declared in `:root` via CSS Custom Properties.'
-      }`,
+      ...frontendRuleLines(config.frontendFramework, 'en'),
+      `- **Styling System:** ${stylingRule(config.frontendFramework, config.styling, 'en')}`,
       `- **Visual Identity & Color Tokens:**`,
       `  - Theme Polarity: **${isDarkTheme ? 'Dark Mode' : 'Light Mode'}** (ensure minimum WCAG AA contrast on text and interactive states).`,
       `  - Main Canvas (\`--bg-canvas\`): \`${config.backgroundColor}\``,

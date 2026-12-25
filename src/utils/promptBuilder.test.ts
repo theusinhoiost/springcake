@@ -42,6 +42,23 @@ describe.each(['pt', 'en'] as const)('buildPrompt (%s)', (lang) => {
     expect(prompt).not.toMatch(/lucide-react|Radix|strokeWidth=\{/);
   });
 
+  it('gives each frontend framework its own conventions', () => {
+    const angular = build(
+      { frontendFramework: 'Angular', styling: 'CSS Modules' },
+      lang
+    );
+    expect(angular).toContain('proxy.conf.json');
+    expect(angular).not.toMatch(/CSS Modules|module\.css|TanStack|use client/);
+
+    const vite = build({ frontendFramework: 'React + Vite' }, lang);
+    expect(vite).toContain('TanStack Query');
+    expect(vite).not.toMatch(/proxy\.conf\.json|use client|spartan/);
+
+    const next = build({ frontendFramework: 'Next.js (App Router)' }, lang);
+    expect(next).toContain("'use client'");
+    expect(next).not.toMatch(/proxy\.conf\.json|React Router|spartan/);
+  });
+
   it('adapts transactions and slice tests to MongoDB', () => {
     const prompt = build(
       {

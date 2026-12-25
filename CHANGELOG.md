@@ -10,6 +10,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Adicionado
 - **Prévia visual ao vivo** do design (cores, fonte, bordas e layout) com as entidades do projeto; abre ao entrar na Camada 3.
 - **Camada 7 (Revisão):** lacunas, conflitos e resumo, com atalho para a camada correspondente.
+- **Escolha de frontend em destaque** (Camada 1): React (Next.js ou Vite) ou Angular, cada um com regras próprias de componentes, dados, rotas e proxy local no prompt.
 - **Dependências no estilo Spring Initializr** (Camada 1): busca e 24 opções extras (Kafka, RabbitMQ, WebSocket, Spring Cloud, Spring AI e outras), cada uma com regra de uso no prompt.
 - **Baixar projeto base (.zip)** gerado pelo start.spring.io, com opção para o prompt completar esse projeto.
 - **Dados do projeto:** Group, Artifact, Pacote e Jar/War.
@@ -26,6 +27,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - "Sugerir Entidades com IA" acrescenta às entidades existentes em vez de substituí-las.
 
 ### Corrigido
+- Angular recebia instruções de CSS Modules; agora recebe estilos por componente.
 - O exemplo de e-commerce referenciava a entidade `Endereco` sem defini-la.
 - **Contexto do Ollama:** `num_ctx` agora é dimensionado por execução; antes o prompt podia ocupar quase toda a janela padrão de 4096 tokens.
 - **Escopo de entrega:** "Apenas Backend" e "Apenas Frontend" não incluem mais seções fora do escopo; o modo Apenas API não pede mais ícones e imagens.
