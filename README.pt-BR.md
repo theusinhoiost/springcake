@@ -151,10 +151,15 @@ src/
 
 ## 🌿 Branches
 
-- **`main` (produção):** só código lançado; cada versão tem uma tag e uma release com o `springcake.zip`.
-- **`dev` (desenvolvimento):** recebe as mudanças novas. Abra pull requests para `dev`; ao lançar, `dev` entra na `main`.
+- **`prod` (produção):** só código lançado; cada versão tem uma tag e uma release com o `springcake.zip`.
+- **`dev` (desenvolvimento):** recebe as mudanças novas. Abra pull requests para `dev`; ao lançar, `dev` entra na `prod`.
 
-Para gerar o pacote da release: `npm run package`.
+## 🔁 CI/CD
+
+- **CI** (push na `dev` e pull requests): testes, checagem de tipos, build e teste do `springcake.zip`.
+- **Release** (push na `prod`): se a versão do `package.json` ainda não foi lançada, cria a tag e a release com o `springcake.zip` e as notas do `CHANGELOG.md`.
+
+Para lançar: na `dev`, rode `npm version <versão> --no-git-tag-version`, mova os itens de `[Não lançado]` para `## [<versão>] - <data>` no `CHANGELOG.md` e abra um pull request para a `prod`.
 
 ## 📋 Changelog
 
