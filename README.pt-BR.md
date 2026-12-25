@@ -61,7 +61,17 @@ O **SpringCake** organiza toda a arquitetura do projeto em **6 camadas claras e 
 - **Node.js** 18+ (recomendado 20+)
 - **Ollama** *(opcional — necessário apenas para usar a sugestão de entidades e a aba "Executar no Ollama")*
 
-### 1. Clone e execute o SpringCake
+### 1. Baixe ou clone o SpringCake
+
+**Versão pronta:** baixe o [springcake.zip](https://github.com/theusinhoiost/springcake/releases/latest/download/springcake.zip), extraia e rode dentro da pasta:
+
+```bash
+node start.mjs
+```
+
+Acesse em `http://localhost:4173`.
+
+**Código-fonte:**
 
 ```bash
 git clone https://github.com/theusinhoiost/springcake.git
@@ -138,6 +148,13 @@ src/
 ```
 
 ---
+
+## 🌿 Branches
+
+- **`main` (produção):** só código lançado; cada versão tem uma tag e uma release com o `springcake.zip`.
+- **`dev` (desenvolvimento):** recebe as mudanças novas. Abra pull requests para `dev`; ao lançar, `dev` entra na `main`.
+
+Para gerar o pacote da release: `npm run package`.
 
 ## 📋 Changelog
 

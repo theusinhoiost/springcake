@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.3.0] - 2026-12-24
+
 ### Adicionado
 - **Prévia visual ao vivo** do design (cores, fonte, bordas e layout) com as entidades do projeto; abre ao entrar na Camada 3.
 - **Camada 7 (Revisão):** lacunas, conflitos e resumo, com atalho para a camada correspondente.
@@ -18,6 +20,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Diretrizes visuais automáticas ou manuais** (Camada 4): ícones, fotos, SVGs inline, prompts de imagem e regras próprias.
 - **Exportar e importar** a configuração em JSON, com validação do arquivo.
 - Presets de Java `25` e Spring Boot `3.5`, `4.1` e `4.2`, com convenções próprias da linha 4.x (starters modulares, Jackson 3, `@MockitoBean`).
+- **Download pronto para uso** (`springcake.zip`) em cada release: roda com `node start.mjs`, sem `npm install`.
 - Testes automatizados com Vitest (`npm test`).
 - Confirmação antes de "Limpar" ou "Carregar Exemplo" substituir dados preenchidos.
 - Aviso quando a resposta do Ollama é cortada por falta de contexto e quando o escopo conflita com o modo Apenas API.

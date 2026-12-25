@@ -61,7 +61,17 @@ Writing generic prompts to generate Full-Stack systems often leads to inconsiste
 - **Node.js** 18+ (20+ recommended)
 - **Ollama** *(optional — only needed for AI entity suggestions and the "Run on Ollama" tab)*
 
-### 1. Clone and run SpringCake
+### 1. Download or clone SpringCake
+
+**Ready to run:** download [springcake.zip](https://github.com/theusinhoiost/springcake/releases/latest/download/springcake.zip), extract it, and run inside the folder:
+
+```bash
+node start.mjs
+```
+
+Open `http://localhost:4173`.
+
+**Source code:**
 
 ```bash
 git clone https://github.com/theusinhoiost/springcake.git
@@ -138,6 +148,13 @@ src/
 ```
 
 ---
+
+## 🌿 Branches
+
+- **`main` (production):** released code only; each version has a tag and a release with `springcake.zip`.
+- **`dev` (development):** receives new changes. Open pull requests against `dev`; on release, `dev` is merged into `main`.
+
+To build the release package: `npm run package`.
 
 ## 📋 Changelog
 
